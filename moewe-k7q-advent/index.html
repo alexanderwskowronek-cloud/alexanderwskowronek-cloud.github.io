@@ -1036,7 +1036,7 @@ function renderAdvent(){
       <div class="actions"><button class="btn primary" type="button" data-door="${todayDoor.n}">${opened?"Nochmal ansehen":"Türchen öffnen"}</button></div></div></div>`;
   } else if(nextDoor){
     const days=Math.round((new Date(doorDate(nextDoor)+"T00:00:00+01:00")-new Date())/864e5);
-    card=`<div class="today"><canvas data-art="77" aria-hidden="true"></canvas><div class="in"><div class="lbl">Bald</div><h3>${nextDoor.n===0?"Am 1. Advent geht es los":"Das nächste Türchen öffnet sich bald"}</h3><p>Noch ${Math.max(1,days)} ${days===1?"Tag":"Tage"}. Bis dahin wartet die Flandern-Journey auf dich.</p><div class="actions"><button class="btn primary" type="button" data-go="journey">Zur Journey</button></div></div></div>`;
+    card=`<div class="today"><canvas data-art="77" aria-hidden="true"></canvas><div class="in"><div class="lbl">Bald</div><h3>${nextDoor.n===0?"Am 1. Advent geht es los":"Das nächste Türchen öffnet sich bald"}</h3><p>Noch ${Math.max(1,days)} ${Math.max(1,days)===1?"Tag":"Tage"}. Bis dahin wartet die Flandern-Journey auf dich.</p><div class="actions"><button class="btn primary" type="button" data-go="journey">Zur Journey</button></div></div></div>`;
   } else {
     card=`<div class="today"><canvas data-art="2412" aria-hidden="true"></canvas><div class="in"><div class="lbl">Frohe Weihnachten</div><h3>Alle 24 Türchen sind offen</h3><p>Du kannst jedes jederzeit wieder ansehen.</p></div></div>`;
   }

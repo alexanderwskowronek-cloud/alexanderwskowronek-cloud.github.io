@@ -1,35 +1,42 @@
 User-agent: *
 Disallow: /fuer-sarah/
 Disallow: /moewe-k7q-advent/
+Disallow: /moewe-weihnacht-x4p/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /fuer-sarah/
 Disallow: /moewe-k7q-advent/
+Disallow: /moewe-weihnacht-x4p/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /fuer-sarah/
 Disallow: /moewe-k7q-advent/
+Disallow: /moewe-weihnacht-x4p/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /fuer-sarah/
 Disallow: /moewe-k7q-advent/
+Disallow: /moewe-weihnacht-x4p/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /fuer-sarah/
 Disallow: /moewe-k7q-advent/
+Disallow: /moewe-weihnacht-x4p/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /fuer-sarah/
 Disallow: /moewe-k7q-advent/
+Disallow: /moewe-weihnacht-x4p/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /fuer-sarah/
 Disallow: /moewe-k7q-advent/
+Disallow: /moewe-weihnacht-x4p/
 
 Sitemap: https://larkminds.com/sitemap.xml
