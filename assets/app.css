@@ -24,6 +24,8 @@
 .app-inhalt h1 { margin: 8px 0 16px; font: 600 clamp(2rem, 4.4vw, 3rem)/1.08 var(--font-display); letter-spacing: -.03em; color: var(--latsche); }
 .app-inhalt h2 { margin: 40px 0 8px; font: 600 clamp(1.375rem, 2.2vw, 1.75rem)/1.2 var(--font-display); letter-spacing: -.015em; color: var(--latsche); }
 .app-inhalt h3 { margin: 24px 0 8px; font: 600 1.125rem/1.3 var(--font-display); color: var(--latsche); }
+/* Kartentitel als h2 (Überschriftenfolge h1 → h2), gesetzt wie bisher die h3 in .card */
+.app-inhalt .card h2.karte-titel { margin: 24px 0 8px; font: 600 1.125rem/1.3 var(--font-display); letter-spacing: -.01em; color: var(--latsche); }
 .app-inhalt h4 { margin: 16px 0 8px; color: var(--latsche); }
 .app-inhalt p, .app-inhalt li, .app-inhalt dd { color: var(--tinte-leise); }
 .app-inhalt p { margin: 8px 0 16px; }
