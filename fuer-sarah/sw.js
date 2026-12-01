@@ -1,5 +1,5 @@
 // Offline-Modus: Netz zuerst (damit Updates ankommen), sonst die zuletzt gespeicherte Version.
-const CACHE = "moewe-v1";
+const CACHE = "moewe-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./reise.ics"];
 
 self.addEventListener("install", e => {
