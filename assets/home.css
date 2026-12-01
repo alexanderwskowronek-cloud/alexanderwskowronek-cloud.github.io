@@ -1,0 +1,101 @@
+/* Larkminds · Startseite „Morgenlicht“ (Entwurf 2026-12-01).
+   Nur von /index.html und /en/index.html geladen, ergänzt /assets/style.css.
+   Farben nur aus dem Brandbook Kap. 4: Firn, Basalt, Latsche, Kleinblau, Alpenglühen, Stahl,
+   textLeise, latscheLeise, kleinblauLeise; Linien als Basalt bzw. Firn mit Deckkraft.
+   Kontraste (WCAG 2.x, gerechnet): Basalt/Firn 18,10 · Latsche/Firn 8,98 · latscheLeise/Firn 8,65 ·
+   Basalt/Weiß 19,57 · textLeise/Weiß 10,56 · Latsche/Weiß 9,72 · Stahl/Weiß 6,05 · Kleinblau/Weiß 10,69 ·
+   Basalt/Alpenglühen 5,96 · Firn/Latsche 8,98 · Firn/Kleinblau 9,88 · kleinblauLeise/Kleinblau 7,90 ·
+   Kleinblau/Firn 9,88 · Hover-Zeile auf Firn: Stahl 5,59, textLeise 9,76 · Fokusring Alpenglühen/Weiß 3,28 (Grafik ≥ 3). */
+
+:root {
+  --stahl: #5E636B;
+  --weiss: #FFFFFF;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --linie: rgb(11 12 14 / .12);
+}
+
+/* Versal-Label */
+.start-label { display: block; margin: 0; font: 600 .8125rem/1.2 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--latsche); }
+
+/* Held */
+.start-hero { background: var(--firn); color: var(--tinte); padding-top: clamp(2.5rem, 5vw, 4.5rem); }
+.start-hero .raster { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+.start-hero .text { display: flex; flex-direction: column; gap: 1.75rem; min-width: 0; }
+.start-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 600; color: var(--tinte); }
+.start-hero h1 .start-label { margin-bottom: 1.75rem; }
+.start-hero h1 .claim { display: block; font-size: clamp(2.75rem, 5.8vw, 5.25rem); line-height: 1.02; letter-spacing: -.035em; overflow-wrap: break-word; }
+.start-hero .lead { margin: 0; max-width: 40rem; font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.45; color: var(--latsche-leise); }
+.start-hero .aktionen { display: flex; flex-wrap: wrap; gap: .75rem; }
+.rundfeld { display: flex; justify-content: center; }
+.rundfeld svg { width: 100%; max-width: 420px; height: auto; aspect-ratio: 1; }
+.start-hero .grat { display: block; width: 100%; height: clamp(64px, 8.4vw, 120px); margin-top: clamp(2rem, 4vw, 3.5rem); }
+
+/* Knöpfe: Hauptaktion Alpenglühen mit Basalt, Nebenaktion mit Kontur Basalt 25 % */
+.kapsel { display: inline-flex; align-items: center; min-height: 52px; padding: 0 1.625rem; border-radius: 26px; font-size: 1.0625rem; font-weight: 600; text-decoration: none; color: var(--tinte); }
+.kapsel-haupt { background: var(--orange); }
+.kapsel-neben { border: 1px solid rgb(11 12 14 / .25); font-weight: 400; }
+.kapsel:hover { text-decoration: underline; }
+.kapsel:focus-visible { outline-color: var(--tinte); }
+
+/* App-Katalog */
+.start-apps { background: var(--weiss); border-top: 1px solid rgb(11 12 14 / .08); padding-block: clamp(3rem, 6.5vw, 6rem); scroll-margin-top: 0; }
+.start-apps .kopf { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.5rem; margin-bottom: 2.5rem; }
+.start-h2 { margin: 0; font: 600 clamp(1.875rem, 3.4vw, 3rem)/1.1 var(--font-display); letter-spacing: -.03em; }
+.start-apps .start-h2 { color: var(--tinte); }
+.start-apps .intro { margin: 0 0 .375rem auto; max-width: 27.5rem; font-size: 1.0625rem; line-height: 1.5; color: var(--tinte-leise); }
+.katalog { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie); }
+.zeile { position: relative; display: grid; grid-template-columns: 3.5rem 64px minmax(0, 1fr) 15rem 1.25rem; gap: 1.5rem; align-items: center; padding: 1.5rem 1rem; border-bottom: 1px solid var(--linie); }
+.zeile:hover { background: var(--firn); }
+.zeile .nr { font: 400 .8125rem/1.4 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--stahl); }
+.zeile img { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 0 0 1px rgb(11 12 14 / .08); }
+.zeile .text { display: flex; flex-direction: column; gap: .375rem; min-width: 0; }
+.zeile h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; font-weight: 400; }
+.zeile .ziel { font: 600 1.75rem/1.2 var(--font-display); letter-spacing: -.02em; color: var(--tinte); text-decoration: none; }
+.zeile .ziel::after { content: ""; position: absolute; inset: 0; border-radius: 4px; }
+.zeile .ziel:focus-visible { outline: none; }
+.zeile .ziel:focus-visible::after { outline: 2px solid var(--orange); outline-offset: -2px; }
+.zeile:hover .ziel { text-decoration: underline; text-decoration-thickness: 1px; }
+.zeile .rolle { font-size: .9375rem; color: var(--latsche); }
+.zeile p { margin: 0; max-width: 40rem; font-size: 1.0625rem; line-height: 1.45; color: var(--tinte-leise); }
+.zeile .store { position: relative; z-index: 1; align-self: flex-start; padding-block: .25rem; font-size: .9375rem; font-weight: 600; color: var(--kleinblau); text-decoration: none; }
+.zeile .store:hover { text-decoration: underline; }
+.zeile .geraete { font-size: .8125rem; line-height: 1.5; color: var(--stahl); }
+.zeile .pfeil { width: 20px; height: 20px; color: var(--tinte); }
+@media (prefers-reduced-motion: no-preference) {
+  .zeile { transition: background-color .2s ease-out; }
+  .zeile .pfeil { transition: transform .2s ease-out; }
+  .zeile:hover .pfeil { transform: translateX(4px); }
+}
+
+/* Haltung */
+.start-haltung { background: var(--latsche); color: var(--firn); padding-block: clamp(3rem, 6.5vw, 6rem); }
+.start-haltung .start-h2 { color: var(--firn); margin-bottom: clamp(2rem, 3.5vw, 3rem); }
+.werte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.werte li { border-top: 1px solid rgb(247 246 242 / .3); padding-top: 1.25rem; }
+.werte h3 { margin: 0; font: 600 1.25rem/1.2 var(--font-display); letter-spacing: -.01em; }
+.werte p { margin: .75rem 0 0; font-size: 1.1875rem; line-height: 27px; }
+
+/* Kontakt (Fuß folgt aus style.css, ebenfalls Kleinblau) */
+.start-kontakt { background: var(--kleinblau); color: var(--firn); padding-block: clamp(3rem, 5.5vw, 5rem) clamp(2.5rem, 4vw, 3rem); }
+.start-kontakt .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 2rem; }
+.start-kontakt .start-label { color: var(--fuss-text); margin-bottom: 1rem; }
+.start-kontakt .start-h2 { max-width: 45rem; }
+.start-kontakt .kapsel { margin-left: auto; background: var(--firn); color: var(--kleinblau); }
+.start-kontakt .kapsel:focus-visible { outline-color: var(--firn); }
+
+@media (max-width: 760px) {
+  .start-hero .raster { grid-template-columns: minmax(0, 1fr); }
+  .rundfeld { display: none; }
+  .zeile { grid-template-columns: 48px minmax(0, 1fr); gap: 1rem; padding: 1.25rem 0; align-items: start; }
+  .zeile .nr { grid-column: 1 / -1; }
+  .zeile img { width: 48px; height: 48px; border-radius: 11px; }
+  .zeile .ziel { font-size: 1.375rem; }
+  .zeile .geraete, .zeile .pfeil { display: none; }
+  .zeile:hover { background: transparent; }
+  .werte { grid-template-columns: minmax(0, 1fr); }
+  .start-apps .intro { margin-left: 0; }
+  .start-kontakt .kapsel { margin-left: 0; }
+}
+@media (max-width: 400px) {
+  .start-kontakt .kapsel { font-size: 1rem; padding: 0 1.25rem; }
+}
