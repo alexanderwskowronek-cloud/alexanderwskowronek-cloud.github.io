@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Satzwerk</title>
+<meta name="description" content="Persönliches Trainingstagebuch – Daten bleiben auf dem Gerät.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Satzwerk">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top" id="top">
+  <h1><i aria-hidden="true"></i><span class="appname">Satzwerk</span></h1>
+  <span id="topinfo"></span>
+</header>
+
+<main>
+  <!-- TRAINING -->
+  <section id="view-training" class="view active" aria-label="Training">
+    <div class="headrow">
+      <div><div class="large" id="tr-title">Training</div><p class="sub" id="tr-sub"></p></div>
+      <span class="streak" id="streak"></span>
+    </div>
+    <div class="daypick" id="daypick" role="tablist" aria-label="Trainingstag"></div>
+    <div class="card weekcard" id="weekcard"></div>
+    <div class="meta">
+      <label class="field">Datum <input type="date" id="tr-date"></label>
+      <label class="field">Sätze <select id="tr-sets"></select></label>
+    </div>
+    <div id="tr-list"></div>
+    <div class="stickybottom">
+      <button class="btn primary" id="tr-save">Training beenden</button>
+    </div>
+  </section>
+
+  <!-- VERLAUF -->
+  <section id="view-verlauf" class="view" aria-label="Fortschritt">
+    <div class="large">Fortschritt</div>
+    <div class="seg" id="vl-mode"><button data-mode="ex" class="on">Übungen</button><button data-mode="tr">Trainings</button></div>
+    <div id="vl-tr" class="hidden"></div>
+    <div id="vl-ex">
+      <label class="field">Übung <select id="ch-ex"></select></label>
+      <div class="seg" id="ch-metric">
+        <button data-m="rm" class="on">1RM</button>
+        <button data-m="kg">Gewicht</button>
+        <button data-m="reps">Wdh.</button>
+        <button data-m="vol">Volumen</button>
+      </div>
+      <div class="card"><div id="hero"></div><div id="chart"></div></div>
+      <div class="card" id="pr"></div>
+      <h2>Einträge</h2>
+      <div id="ch-entries"></div>
+    </div>
+  </section>
+
+  <!-- PLÄNE -->
+  <section id="view-plaene" class="view" aria-label="Pläne">
+    <div class="large">Pläne</div>
+    <p class="sub">Tippe einen Tag an, um ihn zu bearbeiten.</p>
+    <div id="pl-list"></div>
+    <div id="pl-edit" class="card hidden"></div>
+  </section>
+
+  <!-- MEHR -->
+  <section id="view-mehr" class="view" aria-label="Mehr">
+    <div class="large">Mehr</div>
+    <div class="card">
+      <h2>Einstellungen</h2>
+      <label class="field">Sätze pro Übung (Standard) <input type="number" id="st-sets" min="1" max="6" inputmode="numeric"></label>
+      <label class="field">Ziel-Wiederholungen je Satz <input type="number" id="st-target" min="1" max="50" inputmode="numeric"></label>
+      <label class="field">Steigerung in kg <input type="number" id="st-step" min="0.5" max="20" step="0.5" inputmode="decimal"></label>
+      <label class="field">Pause in Sekunden <input type="number" id="st-rest" min="10" max="600" step="5" inputmode="numeric"></label>
+    </div>
+    <div class="card">
+      <h2>Sichern &amp; Übertragen</h2>
+      <p class="muted small">Alle Daten liegen nur auf diesem Gerät. Mach ab und zu ein Backup.</p>
+      <button class="btn" id="ex-json">Backup speichern (JSON)</button>
+      <button class="btn" id="ex-csv">Export als Tabelle (CSV)</button>
+      <label class="btn filebtn">Import (CSV oder JSON)<input type="file" id="im-file" accept=".csv,.json,text/csv,application/json"></label>
+    </div>
+    <div class="card">
+      <h2>Vorlage</h2>
+      <p class="muted small" id="vl-info"></p>
+      <button class="btn danger" id="vl-reload">Tabelle neu einlesen (setzt zurück)</button>
+    </div>
+    <p class="muted small"><span class="appname">Satzwerk</span> · ohne Konto, ohne Werbung, ohne Tracking.</p>
+  </section>
+</main>
+
+<div id="timer" class="timer hidden" role="timer" aria-live="polite">
+  <div class="ring"><svg viewBox="0 0 56 56" aria-hidden="true">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4ff3a"/><stop offset="1" stop-color="#2ef0a0"/></linearGradient></defs>
+    <circle cx="28" cy="28" r="23" fill="none" stroke="#3a3a3c" stroke-width="6"/>
+    <circle id="ring-fg" cx="28" cy="28" r="23" fill="none" stroke="url(#tg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="0"/>
+  </svg></div>
+  <div class="tt"><span>Pause</span><strong id="timer-t">1:30</strong></div>
+  <button class="btn small" id="timer-minus" aria-label="15 Sekunden weniger">−15</button>
+  <button class="btn small" id="timer-plus" aria-label="15 Sekunden mehr">+15</button>
+  <button class="btn small" id="timer-stop">Weiter</button>
+</div>
+<div id="summary" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="sum-h">
+  <div class="sheet">
+    <div class="trophy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+    <h2 id="sum-h">Stark gemacht!</h2><div id="sum-body"></div>
+    <button class="btn primary" id="sum-ok">Fertig</button>
+  </div>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<nav class="tabs" aria-label="Bereiche">
+  <button data-v="training" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Training</button>
+  <button data-v="verlauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-7 7-7s3 4 6 4 3-5 5-7"/><path d="M3 21h18"/></svg>Fortschritt</button>
+  <button data-v="plaene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Pläne</button>
+  <button data-v="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg>Mehr</button>
+</nav>
+
+<script src="vorlage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
