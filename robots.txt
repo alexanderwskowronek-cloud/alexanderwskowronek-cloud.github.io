@@ -1,22 +1,29 @@
 User-agent: *
 Allow: /
+Disallow: /training/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /training/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /training/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /training/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /training/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /training/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /training/
 
 Sitemap: https://larkminds.com/sitemap.xml
