@@ -1,6 +1,6 @@
 /* Trainingstagebuch – Service Worker: alles vorab cachen, offline aus dem Cache starten. */
-var CACHE = 'tagebuch-v6';
-var FILES = ['./', 'index.html', 'styles.css', 'app.js', 'vorlage.js', 'manifest.webmanifest',
+var CACHE = 'tagebuch-v7';
+var FILES = ['./', 'index.html', 'styles.css', 'app.js', 'insights.js', 'vorlage.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon-64.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

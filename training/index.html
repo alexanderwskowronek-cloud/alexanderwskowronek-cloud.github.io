@@ -46,9 +46,10 @@
   <!-- VERLAUF -->
   <section id="view-verlauf" class="view" aria-label="Fortschritt">
     <div class="large">Fortschritt</div>
-    <div class="seg" id="vl-mode"><button data-mode="ex" class="on">Übungen</button><button data-mode="tr">Trainings</button></div>
+    <div class="seg" id="vl-mode"><button data-mode="ov" class="on">Überblick</button><button data-mode="ex">Übungen</button><button data-mode="tr">Trainings</button></div>
+    <div id="vl-ov"></div>
     <div id="vl-tr" class="hidden"></div>
-    <div id="vl-ex">
+    <div id="vl-ex" class="hidden">
       <label class="field">Übung <select id="ch-ex"></select></label>
       <div class="seg" id="ch-metric">
         <button data-m="rm" class="on">1RM</button>
@@ -126,5 +127,6 @@
 
 <script src="vorlage.js"></script>
 <script src="app.js"></script>
+<script src="insights.js"></script>
 </body>
 </html>

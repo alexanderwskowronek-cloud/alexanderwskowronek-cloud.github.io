@@ -257,7 +257,7 @@
   }
 
   /* ---------- Verlauf / Diagramm ---------- */
-  var metric = 'rm', vlMode = 'ex';
+  var metric = 'rm', vlMode = 'ov';
   function renderTrainings() {
     var el = $('#vl-tr'); el.innerHTML = '';
     var list = state.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
@@ -274,8 +274,9 @@
   }
   function renderVerlauf() {
     $$('#vl-mode button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === vlMode); });
-    $('#vl-tr').classList.toggle('hidden', vlMode !== 'tr'); $('#vl-ex').classList.toggle('hidden', vlMode !== 'ex');
+    $('#vl-tr').classList.toggle('hidden', vlMode !== 'tr'); $('#vl-ex').classList.toggle('hidden', vlMode !== 'ex'); $('#vl-ov').classList.toggle('hidden', vlMode !== 'ov');
     if (vlMode === 'tr') { renderTrainings(); return; }
+    if (vlMode === 'ov') { if (window.Insights) window.Insights.render(); return; }
     var sel = $('#ch-ex'), cur = sel.value;
     sel.innerHTML = '';
     state.exercises.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); }).forEach(function (e) {
@@ -308,6 +309,7 @@
     return d;
   }
   function drawChart() {
+    var oldSc = $('#stagecard'); if (oldSc) oldSc.remove();
     var exId = $('#ch-ex').value; var pts = series(exId).filter(function (p) { return p[metric] !== null && p[metric] !== 0; });
     var unit = { kg: 'kg', reps: 'Wdh.', vol: 'kg Volumen', rm: 'kg geschätztes 1RM' }[metric];
     var box = $('#chart'), hero = $('#hero');
@@ -319,10 +321,24 @@
         (pts.length > 1 ? '<span class="delta ' + (ch > 0.05 ? 'up' : ch < -0.05 ? 'down' : 'flat') + '">' + (ch > 0.05 ? '▲ +' : ch < -0.05 ? '▼ ' : '± ') + fmtKg(Math.round(ch * 10) / 10) + ' % seit ' + fmtShort(pts[0].date) + '</span>' : '<span class="delta flat">erster Eintrag</span>');
       var W = 340, H = 190, L = 6, R = 6, T = 26, B = 24;
       var vals = pts.map(function (p) { return p[metric]; });
-      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+      // Prognose: lineare Regression über die letzten bis zu 6 Trainings, 4 Wochen voraus (nur 1RM/Gewicht, ab 3 Punkten)
+      var prog = null;
+      if ((metric === 'rm' || metric === 'kg') && pts.length >= 3) {
+        var tl = new Date(pts[pts.length - 1].date + 'T12:00:00').getTime();
+        var rp = pts.filter(function (p) { return tl - new Date(p.date + 'T12:00:00').getTime() <= 56 * 864e5; }).slice(-6);
+        if (rp.length < 3) rp = [];
+        var t0 = rp.length ? new Date(rp[0].date + 'T12:00:00').getTime() : 0;
+        var xs = rp.map(function (p) { return (new Date(p.date + 'T12:00:00').getTime() - t0) / 864e5; }), ys = rp.map(function (p) { return p[metric]; });
+        var mxs = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length, mys = ys.reduce(function (a, b) { return a + b; }, 0) / ys.length;
+        var num0 = 0, den = 0; xs.forEach(function (xv, i) { num0 += (xv - mxs) * (ys[i] - mys); den += (xv - mxs) * (xv - mxs); });
+        var slope = den ? num0 / den : 0;
+        if (rp.length && slope > 0) { var lv0 = vals[vals.length - 1]; prog = lv0 + Math.min(slope * 28 * 0.6, lv0 * 0.08); } // vorsichtig: Zuwächse flachen ab
+      }
+      var allV = prog ? vals.concat([prog]) : vals;
+      var mn = Math.min.apply(null, allV), mx = Math.max.apply(null, allV);
       if (mn === mx) { mn -= Math.max(1, mn * 0.08); mx += Math.max(1, mx * 0.08); }
       var pad = (mx - mn) * 0.18; mn -= pad; mx += pad;
-      var x = function (i) { return pts.length === 1 ? W / 2 : L + 14 + i * (W - L - R - 28) / (pts.length - 1); };
+      var nSl = pts.length + (prog ? 1 : 0); var x = function (i) { return nSl === 1 ? W / 2 : L + 14 + i * (W - L - R - 28) / (nSl - 1); };
       var y = function (v) { return T + (H - T - B) * (1 - (v - mn) / (mx - mn)); };
       var xy = pts.map(function (p, i) { return [x(i), y(p[metric])]; });
       var line = smooth(xy);
@@ -334,6 +350,12 @@
         svg += '<path d="' + line + ' L' + xy[xy.length - 1][0].toFixed(1) + ' ' + (H - B) + ' L' + xy[0][0].toFixed(1) + ' ' + (H - B) + ' Z" fill="url(#ca)"/>';
         svg += '<path class="cline" d="' + line + '" fill="none" stroke="url(#cl)" stroke-width="3.5" stroke-linecap="round"/>';
       }
+      if (prog) {
+        var lp = xy[xy.length - 1], pp = [x(pts.length), y(prog)];
+        svg += '<path d="M' + lp[0].toFixed(1) + ' ' + lp[1].toFixed(1) + ' L' + pp[0].toFixed(1) + ' ' + pp[1].toFixed(1) + '" stroke="#2ef0a0" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round" opacity=".8"/>';
+        svg += '<circle cx="' + pp[0] + '" cy="' + pp[1] + '" r="5" fill="#1c1c1e" stroke="#2ef0a0" stroke-width="2"/>';
+        svg += '<text class="lbl" x="' + pp[0] + '" y="' + (pp[1] - 11) + '" text-anchor="end">≈' + fmtKg(Math.round(prog * 10) / 10) + '</text><text x="' + pp[0] + '" y="' + (H - 4) + '" text-anchor="end">+4 Wo.</text>';
+      }
       var maxI = vals.indexOf(Math.max.apply(null, vals)), step = Math.ceil(pts.length / 5);
       xy.forEach(function (p, i) {
         var isLast = i === xy.length - 1;
@@ -341,7 +363,7 @@
         if (i === maxI || isLast || pts.length <= 6) svg += '<text class="lbl" x="' + p[0] + '" y="' + (p[1] - 11) + '" text-anchor="middle">' + fmtKg(Math.round(vals[i] * 10) / 10) + '</text>';
         if (i % step === 0 || isLast) svg += '<text x="' + p[0] + '" y="' + (H - 4) + '" text-anchor="middle">' + fmtShort(pts[i].date) + '</text>';
       });
-      box.innerHTML = svg + '</svg>';
+      box.innerHTML = svg + '</svg>' + (prog ? '<p class="muted small" style="margin:6px 2px 0">Gestrichelt: vorsichtige Prognose – in 4 Wochen etwa <b style="color:var(--fg)">' + fmtKg(Math.round(prog * 10) / 10) + ' ' + (metric === 'rm' ? 'kg 1RM' : 'kg') + '</b>.</p>' : (pts.length < 3 && (metric === 'rm' || metric === 'kg') ? '<p class="muted small" style="margin:6px 2px 0">Ab drei Trainings zeigt die Kurve eine Prognose.</p>' : ''));
       var cl = $('.cline', box);
       if (cl && cl.getTotalLength && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         var len = cl.getTotalLength(); cl.style.strokeDasharray = len; cl.style.strokeDashoffset = len;
@@ -363,6 +385,7 @@
       '<div><b>' + fmtKg(Math.round(bestVol.v)) + '</b><span>bestes Volumen<br>' + fmtShort(bestVol.date) + '</span></div></div>' +
       (ent.some(function (x) { return x.lastOnly; }) ? '<p class="muted small">Einträge aus der Tabelle enthalten nur den letzten Satz.</p>' : '')
       : '<p class="muted">Noch keine Rekorde.</p>';
+    if (window.Insights) $('#pr').insertAdjacentHTML('afterend', '<div id="stagecard">' + window.Insights.stageCard(exId) + '</div>');
     // Liste
     var el = $('#ch-entries'); el.innerHTML = '';
     var runMax = 0, prSet = [];
@@ -621,5 +644,7 @@
   }
   init();
   // Prüfzugang für Tests (Export/Import-Rundlauf); ändert nichts von selbst.
-  window.Tagebuch = { csv: toCSV, importCSV: importCSV, importJSON: importJSON, state: function () { return state; } };
+  window.Tagebuch = { csv: toCSV, importCSV: importCSV, importJSON: importJSON, state: function () { return state; },
+    today: today, fmtKg: fmtKg, fmtDate: fmtDate, fmtShort: fmtShort, esc: esc, exById: exById, rmOf: rmOf, entriesFor: entriesFor,
+    openExercise: function (id) { vlMode = 'ex'; renderVerlauf(); $('#ch-ex').value = id; drawChart(); window.scrollTo(0, 0); } };
 })();
