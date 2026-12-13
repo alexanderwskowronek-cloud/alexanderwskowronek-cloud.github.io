@@ -2,35 +2,42 @@ User-agent: *
 Allow: /
 Disallow: /training/
 Disallow: /kegler/
+Disallow: /korrekturhilfe/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /training/
 Disallow: /kegler/
+Disallow: /korrekturhilfe/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /training/
 Disallow: /kegler/
+Disallow: /korrekturhilfe/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /training/
 Disallow: /kegler/
+Disallow: /korrekturhilfe/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /training/
 Disallow: /kegler/
+Disallow: /korrekturhilfe/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /training/
 Disallow: /kegler/
+Disallow: /korrekturhilfe/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /training/
 Disallow: /kegler/
+Disallow: /korrekturhilfe/
 
 Sitemap: https://larkminds.com/sitemap.xml

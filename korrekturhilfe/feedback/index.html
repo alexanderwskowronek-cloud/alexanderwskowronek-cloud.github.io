@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Korrekturhilfe · Feedback</title>
+<style>
+:root{color-scheme:light dark;--bg:#F2F2F7;--card:#FFF;--text:#1C1C1E;--sub:#5B5B60;--line:#D8D8DC;--acc:#2F5D9F;--on:#FFF;--tint:#E8EEF7}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1C1C1E;--text:#F2F2F7;--sub:#A1A1A6;--line:#38383A;--acc:#7FA7E0;--on:#0B1A2E;--tint:#1E2A3A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1.0625rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:40rem;margin:0 auto;padding:1rem}
+h1{font-size:1.75rem;margin:1rem 0 .25rem}
+.lead{color:var(--sub);margin:0 0 1.25rem}
+section{background:var(--card);border-radius:14px;padding:1rem 1rem .5rem;margin:0 0 1rem}
+h2{font-size:.8125rem;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);margin:0 0 .75rem}
+fieldset{border:0;margin:0 0 1rem;padding:0}
+legend{font-weight:600;margin-bottom:.5rem;padding:0}
+label.opt{display:flex;gap:.75rem;align-items:center;min-height:44px;padding:.25rem 0;border-top:1px solid var(--line)}
+label.opt:first-of-type{border-top:0}
+input[type=radio],input[type=checkbox]{width:1.35rem;height:1.35rem;accent-color:var(--acc);flex:none}
+textarea{width:100%;min-height:5.5rem;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.6rem}
+.scale{display:flex;justify-content:space-between;gap:.25rem}
+.scale label{flex:1;text-align:center;min-height:44px;display:flex;flex-direction:column;align-items:center;font-size:.875rem;color:var(--sub)}
+.hint{font-size:.875rem;color:var(--sub);margin:.25rem 0 0}
+button{font:inherit;font-weight:600;min-height:50px;width:100%;border-radius:12px;border:0;margin:.4rem 0}
+.primary{background:var(--acc);color:var(--on)}
+.secondary{background:var(--tint);color:var(--acc)}
+#out{white-space:pre-wrap;font-size:.875rem;background:var(--bg);border-radius:10px;padding:.75rem;display:none}
+.ok{color:var(--acc);font-weight:600;text-align:center;min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Korrekturhilfe – dein Feedback</h1>
+<p class="lead">Danke, Sarah! Etwa 10 Minuten. Bitte keine Namen von Schülerinnen und Schülern eintragen. Deine Antworten bleiben auf deinem Gerät, bis du sie mit „Teilen“ an Alexander schickst.</p>
+
+<form id="f">
+<section>
+<h2>1 · Dein Korrekturalltag</h2>
+<fieldset><legend>Wie lange brauchst du im Schnitt für eine Q-Klausur in EW (mit Gutachten)?</legend>
+<label class="opt"><input type="radio" name="zeit" value="unter 20 min">unter 20 Minuten</label>
+<label class="opt"><input type="radio" name="zeit" value="20–40 min">20–40 Minuten</label>
+<label class="opt"><input type="radio" name="zeit" value="40–60 min">40–60 Minuten</label>
+<label class="opt"><input type="radio" name="zeit" value="über 60 min">über 60 Minuten</label>
+</fieldset>
+<fieldset><legend>Was kostet dich am meisten Zeit oder Nerven? (mehrere möglich)</legend>
+<label class="opt"><input type="checkbox" name="schmerz" value="Handschrift entziffern">Handschrift entziffern</label>
+<label class="opt"><input type="checkbox" name="schmerz" value="Kriterien im Text suchen">Kriterien im Text suchen</label>
+<label class="opt"><input type="checkbox" name="schmerz" value="gleich streng bleiben">Über den Stapel gleich streng bleiben</label>
+<label class="opt"><input type="checkbox" name="schmerz" value="Gutachten formulieren">Gutachten formulieren</label>
+<label class="opt"><input type="checkbox" name="schmerz" value="Darstellungsleistung/Sprache">Darstellungsleistung und sprachliche Richtigkeit</label>
+<label class="opt"><input type="checkbox" name="schmerz" value="Punkte rechnen/Notentabelle">Punkte rechnen und umrechnen</label>
+<label class="opt"><input type="checkbox" name="schmerz" value="Erwartungshorizont erstellen">Erwartungshorizont erstellen</label>
+</fieldset>
+<fieldset><legend>Nutzt du in der Q-Phase Raster im Abiturformat (100 Punkte, „Der Prüfling …“)?</legend>
+<label class="opt"><input type="radio" name="raster" value="ja, immer">Ja, immer</label>
+<label class="opt"><input type="radio" name="raster" value="teilweise">Teilweise oder vereinfacht</label>
+<label class="opt"><input type="radio" name="raster" value="nein, eigenes System">Nein, eigenes System</label>
+</fieldset>
+<fieldset><legend>Ergänzungen zum Alltag (Fachschaftskonzept, EF-Klausuren, Notentabelle …)</legend>
+<textarea name="alltag_frei"></textarea></fieldset>
+</section>
+
+<section>
+<h2>2 · Das Konzept</h2>
+<fieldset><legend>Wie hilfreich wären diese Funktionen? (1 = gar nicht, 5 = sehr)</legend></fieldset>
+<div id="skalen"></div>
+<fieldset><legend>Die App schlägt bewusst <b>keine Punkte oder Noten</b> vor, sondern zeigt Belegstellen; du bewertest. Passt das?</legend>
+<label class="opt"><input type="radio" name="assistenz" value="genau richtig">Genau richtig so</label>
+<label class="opt"><input type="radio" name="assistenz" value="Punktvorschlag wäre hilfreich">Ein Punktevorschlag wäre trotzdem hilfreich</label>
+<label class="opt"><input type="radio" name="assistenz" value="noch weniger KI">Mir wäre noch weniger KI lieber</label>
+</fieldset>
+<fieldset><legend>Wo würdest du einer KI beim Korrigieren nie trauen?</legend>
+<textarea name="kein_vertrauen"></textarea></fieldset>
+</section>
+
+<section>
+<h2>3 · Geräte und Rahmen</h2>
+<fieldset><legend>Womit würdest du korrigieren?</legend>
+<label class="opt"><input type="radio" name="geraet" value="privates iPhone">Privates iPhone</label>
+<label class="opt"><input type="radio" name="geraet" value="Dienst-iPad">Dienst-iPad</label>
+<label class="opt"><input type="radio" name="geraet" value="privates iPad">Privates iPad</label>
+<label class="opt"><input type="radio" name="geraet" value="Laptop/PC">Laptop oder PC</label>
+</fieldset>
+<fieldset><legend>Hat die Schulleitung private Geräte für Schülerdaten schon genehmigt (VO-DV I)?</legend>
+<label class="opt"><input type="radio" name="genehmigung" value="ja">Ja</label>
+<label class="opt"><input type="radio" name="genehmigung" value="nein">Nein</label>
+<label class="opt"><input type="radio" name="genehmigung" value="weiß nicht">Weiß ich nicht</label>
+</fieldset>
+<fieldset><legend>Bilingual: Wie zählt die Fremdsprache bei euch in der Darstellungsleistung?</legend>
+<label class="opt"><input type="radio" name="bili" value="nur positiv">Nur positiv (Fehler senken die Note nicht)</label>
+<label class="opt"><input type="radio" name="bili" value="symmetrisch">In beide Richtungen</label>
+<label class="opt"><input type="radio" name="bili" value="gar nicht">Gar nicht</label>
+<label class="opt"><input type="radio" name="bili" value="unterrichte nicht bilingual">Unterrichte ich nicht bilingual</label>
+</fieldset>
+</section>
+
+<section>
+<h2>4 · Pilot</h2>
+<fieldset><legend>Welches Fach als Nächstes nach EW?</legend>
+<label class="opt"><input type="radio" name="naechstes" value="Biologie">Biologie</label>
+<label class="opt"><input type="radio" name="naechstes" value="Erdkunde">Erdkunde</label>
+<label class="opt"><input type="radio" name="naechstes" value="bilingual zuerst">Bilinguales Fach zuerst</label>
+</fieldset>
+<fieldset><legend>Würdest du den Pilot mit anonymisierten Beispielklausuren testen?</legend>
+<label class="opt"><input type="radio" name="pilot" value="ja">Ja, gern</label>
+<label class="opt"><input type="radio" name="pilot" value="vielleicht">Vielleicht, nach Rücksprache</label>
+<label class="opt"><input type="radio" name="pilot" value="nein">Eher nicht</label>
+</fieldset>
+<fieldset><legend>Was müsste die App können, damit du sie wirklich nutzt?</legend>
+<textarea name="muss"></textarea></fieldset>
+<fieldset><legend>Sonst noch etwas?</legend>
+<textarea name="sonst"></textarea></fieldset>
+</section>
+
+<button type="button" class="primary" id="teilen">Antworten teilen</button>
+<button type="button" class="secondary" id="kopieren">Als Text kopieren</button>
+<p class="ok" id="ok" aria-live="polite"></p>
+<div id="out"></div>
+</form>
+</main>
+<script>
+(function(){
+  var SK=[["Handschrift → Text (zum Gegenlesen)","f_transkript"],["Belegstellen je Kriterium markieren","f_beleg"],["Operator-Check (beschreibt statt beurteilt)","f_operator"],["Bewertungsmatrix aus meinem Erwartungshorizont","f_matrix"],["Gutachten-Entwurf aus meinen Entscheidungen","f_gutachten"],["Kursübersicht und Ausreißer","f_kurs"],["Sprachliche Auffälligkeiten gesammelt","f_sprache"]];
+  var box=document.getElementById('skalen'),h='';
+  SK.forEach(function(s){h+='<fieldset><legend>'+s[0]+'</legend><div class="scale">';for(var i=1;i<=5;i++)h+='<label><input type="radio" name="'+s[1]+'" value="'+i+'">'+i+'</label>';h+='</div></fieldset>';});
+  box.innerHTML=h;
+  var f=document.getElementById('f'),KEY='korrekturhilfe-feedback-v1';
+  try{var d=JSON.parse(localStorage.getItem(KEY)||'{}');Object.keys(d).forEach(function(k){[].concat(d[k]).forEach(function(v){var el=f.querySelector('[name="'+k+'"][value="'+CSS.escape(v)+'"]');if(el)el.checked=true;else{var t=f.querySelector('textarea[name="'+k+'"]');if(t)t.value=v;}});});}catch(e){}
+  function daten(){var o={};new FormData(f).forEach(function(v,k){if(!v)return;if(o[k])o[k]=[].concat(o[k],v);else o[k]=v;});return o;}
+  f.addEventListener('input',function(){localStorage.setItem(KEY,JSON.stringify(daten()));});
+  function text(){var o=daten(),L=['Korrekturhilfe – Feedback ('+new Date().toLocaleString('de-DE')+')',''];
+    f.querySelectorAll('fieldset').forEach(function(fs){var lg=fs.querySelector('legend');if(!lg)return;var n=fs.querySelector('[name]');if(!n)return;var v=o[n.name];if(v===undefined)return;L.push('• '+lg.textContent.trim());L.push('  → '+[].concat(v).join(', '));});
+    L.push('','JSON:',JSON.stringify(o));return L.join('\n');}
+  function zeige(t,m){var out=document.getElementById('out');out.textContent=t;out.style.display='block';document.getElementById('ok').textContent=m;}
+  document.getElementById('teilen').onclick=function(){var t=text();if(navigator.share){navigator.share({title:'Korrekturhilfe – Feedback',text:t}).then(function(){zeige(t,'Geteilt – danke!');}).catch(function(){zeige(t,'Teilen abgebrochen. Du kannst den Text unten kopieren.');});}else{document.getElementById('kopieren').click();}};
+  document.getElementById('kopieren').onclick=function(){var t=text();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){zeige(t,'Kopiert – bitte an Alexander schicken.');}).catch(function(){zeige(t,'Bitte den Text unten markieren und kopieren.');});};
+})();
+</script>
+</body>
+</html>
