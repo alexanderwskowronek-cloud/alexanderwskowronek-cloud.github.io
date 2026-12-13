@@ -90,3 +90,4 @@ textarea{resize:vertical;margin:.5rem 0}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 .material summary{color:var(--acc);font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
 .material p{color:var(--sub);font-size:.9375rem}
+.btn.weiter{margin-top:1rem}

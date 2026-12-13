@@ -6,7 +6,7 @@
 
   /* ---------- Speicher ---------- */
   function neu() {
-    return { version: 1, klausur: rnBeispielKlausur(), bew: {}, einst: { blind: false, mischen: false, anrede: 'Sie' }, ui: { tab: 'korrektur', sid: 's1', schritt: 'a1', ansicht: 'transkript', fokus: null, offen: {} } };
+    return { version: 1, klausur: rnBeispielKlausur(), bew: {}, einst: { blind: false, mischen: false, anrede: 'Sie', modus: 'schueler', anonym: true }, ui: { tab: 'korrektur', sid: 's1', schritt: 'a1', ansicht: 'transkript', fokus: null, offen: {} } };
   }
   function laden() {
     try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.version === 1 && d.klausur) return d; } catch (e) {}
@@ -89,6 +89,10 @@
     if (S.einst.mischen) l.sort(function (x, y) { return hash(x.id) - hash(y.id); });
     return l;
   }
+  function label(x) {
+    if (S.einst.modus === 'aufgabe' && S.einst.anonym) { var l = reihenfolge(); return 'Nr. ' + (l.indexOf(x) + 1); }
+    return x.kuerzel;
+  }
   function hash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; }
 
   /* ---------- Gutachten-Entwurf (aus den Entscheidungen der Lehrkraft, ohne KI) ---------- */
@@ -131,7 +135,7 @@
     app.innerHTML = h;
     document.querySelectorAll('.tabbar button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); });
     var s = schueler(S.ui.sid);
-    document.getElementById('kopfinfo').textContent = t === 'korrektur' && s ? s.kuerzel : K().kurs + ' ' + K().kursart;
+    document.getElementById('kopfinfo').textContent = t === 'korrektur' && s ? label(s) : K().kurs + ' ' + K().kursart;
     speichern();
   }
 
@@ -146,9 +150,11 @@
     if (!liste.length) return '<section class="card"><h2>Noch keine Klausuren erfasst</h2><p class="sub">Lege unter „Matrix“ Schülerkürzel und Texte an oder lade die Beispielklausur unter „Mehr“.</p></section>';
     if (!schueler(S.ui.sid)) S.ui.sid = liste[0].id;
     var s = schueler(S.ui.sid), b = bew(s.id);
-    var h = '<div class="chips">' + liste.map(function (x) {
+    if (S.einst.modus == null) { S.einst.modus = 'schueler'; S.einst.anonym = true; }
+    var h = seg('modus', S.einst.modus, [['schueler', 'Nach Schüler'], ['aufgabe', 'Nach Aufgabe']]);
+    h += '<div class="chips">' + liste.map(function (x) {
       var bx = bew(x.id), st = bx.fertig ? 'fertig' : (bewertetAnzahl(bx) ? 'laeuft' : 'offen');
-      return '<button class="chip ' + st + '" data-act="sid" data-v="' + x.id + '" aria-pressed="' + (x.id === s.id) + '">' + esc(x.kuerzel) + '</button>';
+      return '<button class="chip ' + st + '" data-act="sid" data-v="' + x.id + '" aria-pressed="' + (x.id === s.id) + '">' + esc(label(x)) + '</button>';
     }).join('') + '</div>';
     var schritte = K().aufgaben.map(function (a) { return [a.id, 'A' + a.nr]; }).concat([['darst', 'Darst.'], ['erg', 'Ergebnis']]);
     h += seg('schritt', S.ui.schritt, schritte);
@@ -156,7 +162,15 @@
     if (a) h += vAufgabe(s, b, a);
     else if (S.ui.schritt === 'darst') h += vDarst(s, b);
     else h += vErgebnis(s, b);
+    if (S.ui.schritt !== 'erg') h += weiterKnopf(liste, s);
     return h;
+  }
+  function weiterKnopf(liste, s) {
+    var schritte = K().aufgaben.map(function (a) { return a.id; }).concat(['darst', 'erg']);
+    var i = liste.indexOf(s), j = schritte.indexOf(S.ui.schritt), t;
+    if (S.einst.modus === 'aufgabe') t = i < liste.length - 1 ? 'Weiter: nächste Arbeit, gleiche Aufgabe' : 'Weiter: Aufgabe abgeschlossen, nächster Schritt';
+    else t = 'Weiter: ' + (schritte[j + 1] === 'darst' ? 'Darstellungsleistung' : schritte[j + 1] === 'erg' ? 'Ergebnis' : 'Aufgabe ' + (j + 2));
+    return '<button class="btn weiter" data-act="weiter">' + t + '</button>';
   }
 
   function vAufgabe(s, b, a) {
@@ -298,6 +312,7 @@
     var e = S.einst;
     var h = '<section class="card"><h2>Korrigieren</h2>';
     h += '<label class="schalter"><span>Erst selbst urteilen<br><small>Belegstellen bleiben verdeckt, bis du sie aufdeckst oder entschieden hast.</small></span><input type="checkbox" data-e="blind"' + (e.blind ? ' checked' : '') + '></label>';
+    h += '<label class="schalter"><span>Kürzel ausblenden beim Korrigieren nach Aufgabe<br><small>Dann steht dort nur „Nr. 1, 2, 3 …“ – du weißt nicht, wessen Arbeit du liest.</small></span><input type="checkbox" data-e="anonym"' + (e.anonym !== false ? ' checked' : '') + '></label>';
     h += '<label class="schalter"><span>Reihenfolge mischen<br><small>Gegen Reihenfolgeeffekte im Stapel.</small></span><input type="checkbox" data-e="mischen"' + (e.mischen ? ' checked' : '') + '></label>';
     h += '<label class="feld">Anrede im Gutachten<select data-e="anrede"><option' + (e.anrede === 'Sie' ? ' selected' : '') + '>Sie</option><option' + (e.anrede === 'du' ? ' selected' : '') + '>du</option></select></label></section>';
     h += '<section class="card"><h2>Daten</h2><p class="sub">Alles bleibt auf diesem Gerät. Nichts wird übertragen.</p>';
@@ -329,6 +344,14 @@
     var act = t.dataset.act, v = t.dataset.v, b;
     switch (act) {
       case 'sid': S.ui.sid = v; S.ui.fokus = null; break;
+      case 'modus': S.einst.modus = v; S.ui.fokus = null; if (v === 'aufgabe' && S.ui.schritt === 'erg') S.ui.schritt = K().aufgaben[0].id; break;
+      case 'weiter': (function () {
+        var l = reihenfolge(), sx = schueler(S.ui.sid), i = l.indexOf(sx);
+        var sch = K().aufgaben.map(function (a) { return a.id; }).concat(['darst', 'erg']), j = sch.indexOf(S.ui.schritt);
+        if (S.einst.modus === 'aufgabe') { if (i < l.length - 1) S.ui.sid = l[i + 1].id; else { S.ui.sid = l[0].id; S.ui.schritt = sch[j + 1]; } }
+        else S.ui.schritt = sch[j + 1];
+        S.ui.fokus = null; window.scrollTo(0, 0);
+      })(); break;
       case 'schritt': S.ui.schritt = v; S.ui.fokus = null; window.scrollTo(0, 0); break;
       case 'ansicht': S.ui.ansicht = v; break;
       case 'fokus': S.ui.fokus = S.ui.fokus === v ? null : v; S.ui.ansicht = 'transkript'; break;
