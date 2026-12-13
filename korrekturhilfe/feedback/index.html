@@ -22,7 +22,7 @@ label.opt:first-of-type{border-top:0}
 input[type=radio],input[type=checkbox]{width:1.35rem;height:1.35rem;accent-color:var(--acc);flex:none}
 textarea{width:100%;min-height:5.5rem;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.6rem}
 .scale{display:flex;justify-content:space-between;gap:.25rem}
-.scale label{flex:1;text-align:center;min-height:44px;display:flex;flex-direction:column;align-items:center;font-size:.875rem;color:var(--sub)}
+.scale label{flex:1;text-align:center;min-height:44px;display:flex;flex-direction:column;align-items:center;font-size:.75rem;color:var(--sub);gap:.2rem}
 .hint{font-size:.875rem;color:var(--sub);margin:.25rem 0 0}
 button{font:inherit;font-weight:600;min-height:50px;width:100%;border-radius:12px;border:0;margin:.4rem 0}
 .primary{background:var(--acc);color:var(--on)}
@@ -65,7 +65,7 @@ button{font:inherit;font-weight:600;min-height:50px;width:100%;border-radius:12p
 
 <section>
 <h2>2 · Das Konzept</h2>
-<fieldset><legend>Wie hilfreich wären diese Funktionen? (1 = gar nicht, 5 = sehr)</legend></fieldset>
+<fieldset><legend>Wie hilfreich wären diese Funktionen?</legend><p class="hint">Bitte nicht als Schulnote lesen: links „gar nicht hilfreich“, rechts „sehr hilfreich“.</p></fieldset>
 <div id="skalen"></div>
 <fieldset><legend>Die App schlägt bewusst <b>keine Punkte oder Noten</b> vor, sondern zeigt Belegstellen; du bewertest. Passt das?</legend>
 <label class="opt"><input type="radio" name="assistenz" value="genau richtig">Genau richtig so</label>
@@ -125,7 +125,7 @@ button{font:inherit;font-weight:600;min-height:50px;width:100%;border-radius:12p
 (function(){
   var SK=[["Handschrift → Text (zum Gegenlesen)","f_transkript"],["Belegstellen je Kriterium markieren","f_beleg"],["Operator-Check (beschreibt statt beurteilt)","f_operator"],["Bewertungsmatrix aus meinem Erwartungshorizont","f_matrix"],["Gutachten-Entwurf aus meinen Entscheidungen","f_gutachten"],["Kursübersicht und Ausreißer","f_kurs"],["Sprachliche Auffälligkeiten gesammelt","f_sprache"]];
   var box=document.getElementById('skalen'),h='';
-  SK.forEach(function(s){h+='<fieldset><legend>'+s[0]+'</legend><div class="scale">';for(var i=1;i<=5;i++)h+='<label><input type="radio" name="'+s[1]+'" value="'+i+'">'+i+'</label>';h+='</div></fieldset>';});
+  SK.forEach(function(s){h+='<fieldset><legend>'+s[0]+'</legend><div class="scale">';var W=['gar nicht','kaum','teils','eher','sehr'];for(var i=1;i<=5;i++)h+='<label><input type="radio" name="'+s[1]+'" value="'+i+' – '+W[i-1]+' hilfreich">'+W[i-1]+'</label>';h+='</div></fieldset>';});
   box.innerHTML=h;
   var f=document.getElementById('f'),KEY='korrekturhilfe-feedback-v1';
   try{var d=JSON.parse(localStorage.getItem(KEY)||'{}');Object.keys(d).forEach(function(k){[].concat(d[k]).forEach(function(v){var el=f.querySelector('[name="'+k+'"][value="'+CSS.escape(v)+'"]');if(el)el.checked=true;else{var t=f.querySelector('textarea[name="'+k+'"]');if(t)t.value=v;}});});}catch(e){}
