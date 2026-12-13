@@ -2,9 +2,12 @@
 var RN_OPERATOREN = {
   darstellen: { afb: 'I', text: 'Sachverhalte strukturiert und zusammenhängend wiedergeben.' },
   beschreiben: { afb: 'I', text: 'Sachverhalte in ihren wesentlichen Merkmalen mit eigenen Worten wiedergeben.' },
+  wiedergeben: { afb: 'I', text: 'Inhalte, Aussagen oder Argumente eines Textes mit eigenen Worten strukturiert darlegen.' },
   erläutern: { afb: 'II', text: 'Sachverhalte mithilfe von Theorien oder Modellen in Zusammenhänge einordnen und verständlich machen.' },
   analysieren: { afb: 'II', text: 'Materialien oder Sachverhalte kriteriengeleitet erschließen und strukturiert darstellen.' },
   vergleichen: { afb: 'II', text: 'Gemeinsamkeiten und Unterschiede kriterienorientiert herausarbeiten.' },
+  'in Beziehung setzen': { afb: 'II', text: 'Zusammenhänge zwischen Sachverhalten oder Theorien kriterienorientiert herstellen.' },
+  erörtern: { afb: 'III', text: 'Eine These oder Problemstellung durch Pro- und Contra-Argumente prüfen und ein begründetes Urteil formulieren.' },
   beurteilen: { afb: 'III', text: 'Zu einem Sachverhalt ein selbstständiges, begründetes Sachurteil formulieren.' },
   bewerten: { afb: 'III', text: 'Ein begründetes Werturteil unter Offenlegung der Maßstäbe formulieren.' },
   'Stellung nehmen': { afb: 'III', text: 'Ein begründetes Urteil mit eigener Position formulieren.' },
@@ -24,20 +27,20 @@ function rnBeispielKlausur() {
       { id: 'a1', nr: 1, operator: 'darstellen', text: 'Stellen Sie die Situation Lenas dar.', kriterien: [
         { id: 'k1', text: 'stellt Lenas Verhaltensänderungen dar (Aussehen, Freundeskreis, Berufswunsch).', max: 8, stichworte: ['haare', 'freundeskreis', 'freunde', 'ärztin', 'berufswunsch', 'aussehen'], erwartung: ["Haare ständig neu gefärbt", "neuer Freundeskreis", "Berufswunsch Ärztin aufgegeben, jetzt Tätowiererin oder Musikerin"] },
         { id: 'k2', text: 'beschreibt die Reaktionen der Eltern (Ausgehverbot, Praktikum).', max: 6, stichworte: ['vater', 'mutter', 'verbiet', 'verbot', 'praktikum'], erwartung: ["Vater: Ausgehverbot am Wochenende", "Mutter: drängt auf Praktikum im Krankenhaus"] },
-        { id: 'k3', text: 'gibt Lenas Selbstaussage und ihr Erleben wieder.', max: 4, stichworte: ['unverstanden', 'wer ich bin', 'weiß selbst nicht'], erwartung: ["fühlt sich unverstanden", "weiß selbst nicht, wer sie ist"] },
+        { id: 'k3', text: 'gibt Lenas Selbstaussage und ihr Erleben wieder.', max: 6, stichworte: ['unverstanden', 'wer ich bin', 'weiß selbst nicht'], erwartung: ["fühlt sich unverstanden", "weiß selbst nicht, wer sie ist"] },
         { id: 'k4', text: 'erfüllt ein weiteres aufgabenbezogenes Kriterium.', max: 2, stichworte: [], zusatz: true }
       ]},
       { id: 'a2', nr: 2, operator: 'erläutern', text: 'Erläutern Sie Lenas Situation mithilfe des Modells der psychosozialen Entwicklung nach Erikson.', kriterien: [
         { id: 'k5', text: 'stellt Eriksons Modell in Grundzügen dar (Stufen, psychosoziale Krise, Bewältigung).', max: 8, stichworte: ['stufe', 'krise', 'phase', 'acht', 'bewältig'], erwartung: ["acht Stufen über die Lebensspanne", "je Stufe eine psychosoziale Krise mit zwei Polen", "Bewältigung als Grundlage der nächsten Stufe"] },
         { id: 'k6', text: 'ordnet Lena der Stufe „Identität vs. Identitätsdiffusion“ zu.', max: 8, stichworte: ['identitätsdiffusion', 'diffusion', 'identität', 'adoleszenz', 'jugendalter'], erwartung: ["Stufe 5: Identität vs. Identitätsdiffusion", "typisch für das Jugendalter"] },
         { id: 'k7', text: 'erläutert Lenas Verhalten als Erprobung von Rollen im psychosozialen Moratorium.', max: 10, stichworte: ['moratorium', 'rollen', 'ausprobier', 'erprob', 'experiment'], erwartung: ["psychosoziales Moratorium als gesellschaftlich gewährte Schonzeit", "Haarfarbe, Freunde, Berufsideen als Rollenerprobung", "Erprobung ist entwicklungsnotwendig, kein Fehlverhalten"] },
-        { id: 'k8', text: 'bezieht Lenas Selbstaussage auf die Gefahr der Identitätsdiffusion.', max: 4, stichworte: ['wer ich bin', 'weiß selbst nicht', 'diffus', 'orientierungslos'], erwartung: ["Selbstaussage als Zeichen der Krise", "Gefahr der Diffusion, wenn keine Festlegung gelingt"] },
+        { id: 'k8', text: 'bezieht Lenas Selbstaussage auf die Gefahr der Identitätsdiffusion.', max: 6, stichworte: ['wer ich bin', 'weiß selbst nicht', 'diffus', 'orientierungslos'], erwartung: ["Selbstaussage als Zeichen der Krise", "Gefahr der Diffusion, wenn keine Festlegung gelingt"] },
         { id: 'k9', text: 'erfüllt ein weiteres aufgabenbezogenes Kriterium.', max: 2, stichworte: [], zusatz: true }
       ]},
       { id: 'a3', nr: 3, operator: 'beurteilen', text: 'Beurteilen Sie die Reaktionen der Eltern aus Sicht der Theorie Eriksons.', kriterien: [
         { id: 'k10', text: 'beurteilt das Ausgehverbot des Vaters als Einschränkung des Moratoriums.', max: 9, stichworte: ['ausgehverbot', 'verbot', 'vater', 'einschränk'], erwartung: ["Verbot nimmt Erprobungsräume", "Krise wird nicht bearbeitet", "berechtigte Sorge der Eltern abwägen"] },
         { id: 'k11', text: 'beurteilt das Drängen der Mutter (Gefahr einer übernommenen Identität).', max: 9, stichworte: ['mutter', 'praktikum', 'übernommen', 'vorgegeben', 'festleg'], erwartung: ["Druck zur frühen Festlegung", "Gefahr einer übernommenen Identität"] },
-        { id: 'k12', text: 'entwickelt ein begründetes Gesamturteil, ggf. mit Handlungsalternativen der Eltern.', max: 8, stichworte: ['insgesamt', 'fazit', 'abschließend', 'sollten', 'besser wäre'], erwartung: ["abwägendes Gesamturteil", "Alternativen: Gespräch, begleitete Freiräume"] },
+        { id: 'k12', text: 'entwickelt ein begründetes Gesamturteil, ggf. mit Handlungsalternativen der Eltern.', max: 10, stichworte: ['insgesamt', 'fazit', 'abschließend', 'sollten', 'besser wäre'], erwartung: ["abwägendes Gesamturteil", "Alternativen: Gespräch, begleitete Freiräume"] },
         { id: 'k13', text: 'erfüllt ein weiteres aufgabenbezogenes Kriterium.', max: 2, stichworte: [], zusatz: true }
       ]}
     ],

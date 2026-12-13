@@ -25,10 +25,11 @@
   }
   function alleKrit() { var r = []; K().aufgaben.forEach(function (a) { a.kriterien.forEach(function (k) { r.push({ a: a, k: k }); }); }); return r; }
   function summe(arr, f) { return arr.reduce(function (s, x) { return s + (f(x) || 0); }, 0); }
-  function maxAufgabe(a) { return summe(a.kriterien, function (k) { return +k.max; }); }
+  /* Zusatzkriterium ("ein weiteres aufgabenbezogenes Kriterium") kann fehlende Punkte ausgleichen, die Teilaufgabe aber nie über ihr Maximum heben. */
+  function maxAufgabe(a) { return summe(a.kriterien, function (k) { return k.zusatz ? 0 : +k.max; }); }
   function maxInhalt() { return summe(K().aufgaben, maxAufgabe); }
   function maxDarst() { return summe(K().darstellung, function (d) { return +d.max; }); }
-  function pAufgabe(b, a) { return summe(a.kriterien, function (k) { var e = b.krit[k.id]; return e ? +e.p : 0; }); }
+  function pAufgabe(b, a) { return Math.min(maxAufgabe(a), summe(a.kriterien, function (k) { var e = b.krit[k.id]; return e ? +e.p : 0; })); }
   function pInhalt(b) { return summe(K().aufgaben, function (a) { return pAufgabe(b, a); }); }
   function pDarst(b) { return summe(K().darstellung, function (d) { return +(b.darst[d.id] || 0); }); }
   function bewertetAnzahl(b) { return Object.keys(b.krit).length + Object.keys(b.darst).length; }
@@ -36,10 +37,12 @@
 
   /* Notenpunkte nach Prozent der erreichbaren Gesamtpunktzahl (Abiturtabelle NRW). */
   var NP_GRENZEN = [95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 39, 33, 27, 20];
+  var SCHLUESSEL = { 'Abitur NRW (95/90/85 …)': NP_GRENZEN, 'Variante 97/93/88 … (Schulbogen)': [97, 93, 88, 84, 80, 76, 71, 67, 63, 59, 54, 50, 42, 33, 25] };
+  function grenzen() { var g = K().schluessel; return (g && g.length === 15) ? g : NP_GRENZEN; }
   function notenpunkte(punkte, max) {
     if (!max) return 0;
-    var pct = punkte / max * 100;
-    for (var i = 0; i < NP_GRENZEN.length; i++) if (pct >= NP_GRENZEN[i] - 1e-9) return 15 - i;
+    var pct = punkte / max * 100, G = grenzen();
+    for (var i = 0; i < G.length; i++) if (pct >= G[i] - 1e-9) return 15 - i;
     return 0;
   }
   var NOTEN = ['ungenügend', 'mangelhaft minus', 'mangelhaft', 'mangelhaft plus', 'ausreichend minus', 'ausreichend', 'ausreichend plus', 'befriedigend minus', 'befriedigend', 'befriedigend plus', 'gut minus', 'gut', 'gut plus', 'sehr gut minus', 'sehr gut', 'sehr gut plus'];
@@ -283,6 +286,9 @@
     h += '<div class="zwei"><label class="feld">Stufe<select data-m="kurs">' + ['EF', 'Q1', 'Q2'].map(function (x) { return '<option' + (k.kurs === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>';
     h += '<label class="feld">Kursart<select data-m="kursart">' + ['GK', 'LK'].map(function (x) { return '<option' + (k.kursart === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label></div>';
     h += '<label class="feld">Formulierung der Kriterien<select data-m="stamm">' + ['Der Prüfling', 'Die Schülerin, der Schüler'].map(function (x) { return '<option' + ((k.stamm || 'Der Prüfling') === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>';
+    var gTxt = grenzen().join(', '), gName = Object.keys(SCHLUESSEL).filter(function (n) { return SCHLUESSEL[n].join(', ') === gTxt; })[0] || 'eigener';
+    h += '<label class="feld">Notenschlüssel<select data-m="schluesselwahl">' + Object.keys(SCHLUESSEL).concat(['eigener']).map(function (n) { return '<option' + (n === gName ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>';
+    h += '<label class="feld">Untergrenzen in % für 15 … 1 Notenpunkt<input data-m="schluessel" value="' + gTxt + '" inputmode="decimal"><small>Bei 100 Punkten entspricht % den Punkten. Eure Fachkonferenz legt den Schlüssel fest.</small></label>';
     h += '<label class="feld">Lehrplan<select data-m="regelwerk">' + ['KLP 2013', 'KLP 2026'].map(function (x) { return '<option' + (k.regelwerk === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>';
     h += '<label class="feld">Material<textarea data-m="material" rows="4">' + esc(k.material) + '</textarea></label>';
     h += '<p class="summenzeile">Inhalt ' + mi + ' + Darstellung ' + md + ' = <b>' + (mi + md) + '</b> Punkte' + (mi + md !== 100 ? ' <span class="warn">(Abiturformat: 100)</span>' : '') + '</p></section>';
@@ -405,6 +411,13 @@
       }); return;
     }
     if (t.dataset.e) { S.einst[t.dataset.e] = t.type === 'checkbox' ? t.checked : t.value; return render(); }
+    if (t.dataset.m === 'schluesselwahl') { if (SCHLUESSEL[t.value]) k.schluessel = SCHLUESSEL[t.value].slice(); return render(); }
+    if (t.dataset.m === 'schluessel') {
+      var g = t.value.split(/[,;\s]+/).map(Number).filter(function (x) { return !isNaN(x) && x > 0; });
+      var ok = g.length === 15 && g.every(function (x, i) { return i === 0 || x < g[i - 1]; });
+      if (ok) { k.schluessel = g; toast('Notenschlüssel übernommen'); } else toast('Bitte 15 absteigende Werte eingeben');
+      return render();
+    }
     if (t.dataset.m) { k[t.dataset.m] = t.value; if (t.dataset.m === 'kurs') Object.keys(S.bew).forEach(function (sid) { S.bew[sid].abzug = 0; }); return render(); }
     if (t.dataset.d != null) { var d = k.darstellung[+t.dataset.d]; d[t.dataset.f] = t.dataset.f === 'max' ? Math.max(0, +t.value || 0) : t.value; return render(); }
     if (t.dataset.a != null) {
