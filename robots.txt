@@ -1,29 +1,36 @@
 User-agent: *
 Allow: /
 Disallow: /training/
+Disallow: /kegler/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /training/
+Disallow: /kegler/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /training/
+Disallow: /kegler/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /training/
+Disallow: /kegler/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /training/
+Disallow: /kegler/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /training/
+Disallow: /kegler/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /training/
+Disallow: /kegler/
 
 Sitemap: https://larkminds.com/sitemap.xml
