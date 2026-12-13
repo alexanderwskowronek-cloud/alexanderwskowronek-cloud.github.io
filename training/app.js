@@ -322,7 +322,7 @@
       var W = 340, H = 190, L = 6, R = 6, T = 26, B = 24;
       var vals = pts.map(function (p) { return p[metric]; });
       // Prognose: lineare Regression über die letzten bis zu 6 Trainings, 4 Wochen voraus (nur 1RM/Gewicht, ab 3 Punkten)
-      var prog = null;
+      var prog = null, progLo = null, progHi = null, goalKg = null, goalDate = null;
       if ((metric === 'rm' || metric === 'kg') && pts.length >= 3) {
         var tl = new Date(pts[pts.length - 1].date + 'T12:00:00').getTime();
         var rp = pts.filter(function (p) { return tl - new Date(p.date + 'T12:00:00').getTime() <= 56 * 864e5; }).slice(-6);
@@ -333,8 +333,20 @@
         var num0 = 0, den = 0; xs.forEach(function (xv, i) { num0 += (xv - mxs) * (ys[i] - mys); den += (xv - mxs) * (xv - mxs); });
         var slope = den ? num0 / den : 0;
         if (rp.length && slope > 0) { var lv0 = vals[vals.length - 1]; prog = lv0 + Math.min(slope * 28 * 0.6, lv0 * 0.08); } // vorsichtig: Zuwächse flachen ab
+        if (prog) {
+          // Prognoseband: Streuung der Punkte um die Gerade (mind. 2 % des Werts), nach vorn ausgeweitet
+          var a0 = mys - slope * mxs, ss = 0; xs.forEach(function (xv, i) { var r = ys[i] - (a0 + slope * xv); ss += r * r; });
+          var se = Math.sqrt(ss / Math.max(1, xs.length - 2));
+          var spread = Math.max(se * 1.6, prog * 0.02) * 1.5;
+          progLo = Math.max(lv0 * 0.97, prog - spread); progHi = prog + spread;
+          // Zieldatum: nächste volle 5 kg über dem bisherigen Bestwert, mit gedämpfter Steigung
+          var best0 = Math.max.apply(null, vals), sEff = slope * 0.6;
+          goalKg = (Math.floor(best0 / 5) + 1) * 5;
+          var dGoal = sEff > 0 ? (goalKg - lv0) / sEff : Infinity;
+          if (dGoal > 0 && dGoal <= 182) goalDate = new Date(tl + dGoal * 864e5).toISOString().slice(0, 10); else goalKg = null;
+        }
       }
-      var allV = prog ? vals.concat([prog]) : vals;
+      var allV = prog ? vals.concat([progLo, progHi]) : vals;
       var mn = Math.min.apply(null, allV), mx = Math.max.apply(null, allV);
       if (mn === mx) { mn -= Math.max(1, mn * 0.08); mx += Math.max(1, mx * 0.08); }
       var pad = (mx - mn) * 0.18; mn -= pad; mx += pad;
@@ -352,9 +364,10 @@
       }
       if (prog) {
         var lp = xy[xy.length - 1], pp = [x(pts.length), y(prog)];
+        svg += '<path d="M' + lp[0].toFixed(1) + ' ' + lp[1].toFixed(1) + ' L' + pp[0].toFixed(1) + ' ' + y(progHi).toFixed(1) + ' L' + pp[0].toFixed(1) + ' ' + y(progLo).toFixed(1) + ' Z" fill="#2ef0a0" fill-opacity=".14"/>';
         svg += '<path d="M' + lp[0].toFixed(1) + ' ' + lp[1].toFixed(1) + ' L' + pp[0].toFixed(1) + ' ' + pp[1].toFixed(1) + '" stroke="#2ef0a0" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round" opacity=".8"/>';
         svg += '<circle cx="' + pp[0] + '" cy="' + pp[1] + '" r="5" fill="#1c1c1e" stroke="#2ef0a0" stroke-width="2"/>';
-        svg += '<text class="lbl" x="' + pp[0] + '" y="' + (pp[1] - 11) + '" text-anchor="end">≈' + fmtKg(Math.round(prog * 10) / 10) + '</text><text x="' + pp[0] + '" y="' + (H - 4) + '" text-anchor="end">+4 Wo.</text>';
+        svg += '<text class="lbl" x="' + pp[0] + '" y="' + (pp[1] - 11) + '" text-anchor="end">≈' + fmtKg(Math.round(prog * 10) / 10) + ' in 4 Wo.</text>';
       }
       var maxI = vals.indexOf(Math.max.apply(null, vals)), step = Math.ceil(pts.length / 5);
       xy.forEach(function (p, i) {
@@ -363,7 +376,7 @@
         if (i === maxI || isLast || pts.length <= 6) svg += '<text class="lbl" x="' + p[0] + '" y="' + (p[1] - 11) + '" text-anchor="middle">' + fmtKg(Math.round(vals[i] * 10) / 10) + '</text>';
         if (i % step === 0 || isLast) svg += '<text x="' + p[0] + '" y="' + (H - 4) + '" text-anchor="middle">' + fmtShort(pts[i].date) + '</text>';
       });
-      box.innerHTML = svg + '</svg>' + (prog ? '<p class="muted small" style="margin:6px 2px 0">Gestrichelt: vorsichtige Prognose – in 4 Wochen etwa <b style="color:var(--fg)">' + fmtKg(Math.round(prog * 10) / 10) + ' ' + (metric === 'rm' ? 'kg 1RM' : 'kg') + '</b>.</p>' : (pts.length < 3 && (metric === 'rm' || metric === 'kg') ? '<p class="muted small" style="margin:6px 2px 0">Ab drei Trainings zeigt die Kurve eine Prognose.</p>' : ''));
+      box.innerHTML = svg + '</svg>' + (prog ? '<p class="muted small" style="margin:6px 2px 0">Gestrichelt: vorsichtige Prognose – in 4 Wochen etwa <b style="color:var(--fg)">' + fmtKg(Math.round(prog * 10) / 10) + ' ' + (metric === 'rm' ? 'kg 1RM' : 'kg') + '</b>, Band ' + fmtKg(Math.round(progLo * 10) / 10) + '–' + fmtKg(Math.round(progHi * 10) / 10) + '.' + (goalKg ? '<br>Ziel <b style="color:var(--fg)">' + fmtKg(goalKg) + ' kg</b> bei diesem Tempo etwa am <b style="color:var(--fg)">' + fmtDate(goalDate) + '</b>.' : '') + '</p>' : (pts.length < 3 && (metric === 'rm' || metric === 'kg') ? '<p class="muted small" style="margin:6px 2px 0">Ab drei Trainings zeigt die Kurve eine Prognose.</p>' : ''));
       var cl = $('.cline', box);
       if (cl && cl.getTotalLength && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         var len = cl.getTotalLength(); cl.style.strokeDasharray = len; cl.style.strokeDashoffset = len;
