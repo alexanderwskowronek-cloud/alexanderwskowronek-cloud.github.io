@@ -89,6 +89,7 @@
     if (S.einst.mischen) l.sort(function (x, y) { return hash(x.id) - hash(y.id); });
     return l;
   }
+  function stamm() { return (K().stamm || 'Der Prüfling') + ' …'; }
   function label(x) {
     if (S.einst.modus === 'aufgabe' && S.einst.anonym) { var l = reihenfolge(); return 'Nr. ' + (l.indexOf(x) + 1); }
     return x.kuerzel;
@@ -188,7 +189,7 @@
     else h += '<div class="text">' + markiere(text, s.unsicher, fokusSaetze) + '</div><p class="sub"><span class="unsicher">unsicher</span> erkannt · <mark class="beleg">Belegstelle</mark> zum gewählten Kriterium</p>';
     if (hint) h += '<p class="hinweis ' + hint.art + '">' + esc(hint.text) + '</p>';
     h += '</section>';
-    h += '<h3 class="abschnitt">Kriterien – Der Prüfling …</h3>';
+    h += '<h3 class="abschnitt">Kriterien – ' + esc(stamm()) + '</h3>';
     a.kriterien.forEach(function (k) { h += vKrit(s, b, k, text); });
     return h;
   }
@@ -197,6 +198,7 @@
     var e = b.krit[k.id], bl = belege(text, k.stichworte);
     var zeig = !S.einst.blind || e || S.ui.offen[s.id + k.id];
     var h = '<section class="card krit' + (S.ui.fokus === k.id ? ' fokus' : '') + '"><div class="kritkopf"><p>' + esc(k.text) + '</p><span class="max">' + (e ? e.p : '–') + ' / ' + k.max + '</span></div>';
+    if (k.erwartung && k.erwartung.length) h += '<details class="erw" open><summary>Erwartung (etwa)</summary><ul>' + k.erwartung.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
     if (!k.zusatz) {
       if (zeig) {
         h += '<button class="link" data-act="fokus" data-v="' + k.id + '">' + (bl.length ? bl.length + ' Belegstelle' + (bl.length > 1 ? 'n' : '') + ' im Text zeigen' : 'Keine Belegstelle gefunden') + '</button>';
@@ -280,6 +282,7 @@
     h += '<label class="feld">Thema<input data-m="titel" value="' + esc(k.titel) + '"></label>';
     h += '<div class="zwei"><label class="feld">Stufe<select data-m="kurs">' + ['EF', 'Q1', 'Q2'].map(function (x) { return '<option' + (k.kurs === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>';
     h += '<label class="feld">Kursart<select data-m="kursart">' + ['GK', 'LK'].map(function (x) { return '<option' + (k.kursart === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label></div>';
+    h += '<label class="feld">Formulierung der Kriterien<select data-m="stamm">' + ['Der Prüfling', 'Die Schülerin, der Schüler'].map(function (x) { return '<option' + ((k.stamm || 'Der Prüfling') === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>';
     h += '<label class="feld">Lehrplan<select data-m="regelwerk">' + ['KLP 2013', 'KLP 2026'].map(function (x) { return '<option' + (k.regelwerk === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>';
     h += '<label class="feld">Material<textarea data-m="material" rows="4">' + esc(k.material) + '</textarea></label>';
     h += '<p class="summenzeile">Inhalt ' + mi + ' + Darstellung ' + md + ' = <b>' + (mi + md) + '</b> Punkte' + (mi + md !== 100 ? ' <span class="warn">(Abiturformat: 100)</span>' : '') + '</p></section>';
@@ -288,16 +291,17 @@
       h += '<label class="feld">Operator<select data-a="' + ai + '" data-f="operator">' + Object.keys(RN_OPERATOREN).map(function (o) { return '<option value="' + esc(o) + '"' + (a.operator === o ? ' selected' : '') + '>' + esc(o) + ' (AFB ' + RN_OPERATOREN[o].afb + ')</option>'; }).join('') + '</select></label>';
         h += '<label class="feld">Aufgabenstellung<textarea data-a="' + ai + '" data-f="text" rows="2">' + esc(a.text) + '</textarea></label>';
       a.kriterien.forEach(function (c, ci) {
-        h += '<div class="mkrit"><label class="feld">Der Prüfling …<textarea data-a="' + ai + '" data-c="' + ci + '" data-f="text" rows="2">' + esc(c.text) + '</textarea></label>';
+        h += '<div class="mkrit"><label class="feld">' + esc(stamm()) + '<textarea data-a="' + ai + '" data-c="' + ci + '" data-f="text" rows="2">' + esc(c.text) + '</textarea></label>';
         h += '<div class="zwei"><label class="feld">Max. Punkte<input type="number" min="0" max="40" inputmode="numeric" data-a="' + ai + '" data-c="' + ci + '" data-f="max" value="' + c.max + '"></label>';
         h += '<label class="feld">Stichworte für Belegstellen<input data-a="' + ai + '" data-c="' + ci + '" data-f="stichworte" value="' + esc((c.stichworte || []).join(', ')) + '" placeholder="kommagetrennt"></label></div>';
+        h += '<label class="feld">Erwartung (etwa …), eine Zeile je Punkt<textarea data-a="' + ai + '" data-c="' + ci + '" data-f="erwartung" rows="3">' + esc((c.erwartung || []).join('\n')) + '</textarea></label>';
         h += '<button class="link rot" data-act="kritweg" data-a="' + ai + '" data-c="' + ci + '">Kriterium entfernen</button></div>';
       });
       h += '<button class="btn sek" data-act="kritneu" data-a="' + ai + '">+ Kriterium</button></section>';
     });
     h += '<section class="card"><div class="aufgkopf"><span class="op">Darstellungsleistung</span><span class="pts">' + md + ' P.</span></div>';
     k.darstellung.forEach(function (d, di) {
-      h += '<div class="mkrit"><label class="feld">Der Prüfling …<input data-d="' + di + '" data-f="text" value="' + esc(d.text) + '"></label><label class="feld kurzfeld">Max.<input type="number" min="0" max="20" inputmode="numeric" data-d="' + di + '" data-f="max" value="' + d.max + '"></label></div>';
+      h += '<div class="mkrit"><label class="feld">' + esc(stamm()) + '<input data-d="' + di + '" data-f="text" value="' + esc(d.text) + '"></label><label class="feld kurzfeld">Max.<input type="number" min="0" max="20" inputmode="numeric" data-d="' + di + '" data-f="max" value="' + d.max + '"></label></div>';
     });
     h += '</section>';
     h += '<section class="card"><h2>Schülerarbeiten</h2><p class="sub">Nur Kürzel, keine Namen. Im Klickdummy fügst du den Text je Aufgabe ein; im Pilot kommt er aus dem Scan.</p>';
@@ -408,6 +412,7 @@
       if (t.dataset.c != null) {
         var c = a.kriterien[+t.dataset.c], f2 = t.dataset.f;
         if (f2 === 'max') { c.max = Math.max(0, +t.value || 0); Object.keys(S.bew).forEach(function (sid) { var e = S.bew[sid].krit[c.id]; if (e && e.p > c.max) e.p = c.max; }); }
+        else if (f2 === 'erwartung') c.erwartung = t.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
         else if (f2 === 'stichworte') c.stichworte = t.value.split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
         else c.text = t.value;
       } else a[t.dataset.f] = t.value;

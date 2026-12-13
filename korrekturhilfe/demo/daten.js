@@ -22,22 +22,22 @@ function rnBeispielKlausur() {
     material: 'Lena (16) besucht die Q1. Seit einigen Monaten färbt sie ihre Haare ständig neu, hat ihren Freundeskreis gewechselt und ihren langjährigen Wunsch, Ärztin zu werden, aufgegeben. Stattdessen überlegt sie, nach dem Abitur ein Jahr durch Südamerika zu reisen oder eine Ausbildung als Tätowiererin zu machen. Ihre Eltern reagieren besorgt: Der Vater verbietet ihr, abends auszugehen, „bis sie wieder vernünftig ist“. Die Mutter drängt sie zu einem Praktikum im Krankenhaus, „damit sie wieder weiß, was sie will“. Lena fühlt sich unverstanden: „Ich weiß selbst nicht, wer ich bin – aber ihr wisst es bestimmt auch nicht.“',
     aufgaben: [
       { id: 'a1', nr: 1, operator: 'darstellen', text: 'Stellen Sie die Situation Lenas dar.', kriterien: [
-        { id: 'k1', text: 'stellt Lenas Verhaltensänderungen dar (Aussehen, Freundeskreis, Berufswunsch).', max: 8, stichworte: ['haare', 'freundeskreis', 'freunde', 'ärztin', 'berufswunsch', 'aussehen'] },
-        { id: 'k2', text: 'beschreibt die Reaktionen der Eltern (Ausgehverbot, Praktikum).', max: 6, stichworte: ['vater', 'mutter', 'verbiet', 'verbot', 'praktikum'] },
-        { id: 'k3', text: 'gibt Lenas Selbstaussage und ihr Erleben wieder.', max: 4, stichworte: ['unverstanden', 'wer ich bin', 'weiß selbst nicht'] },
+        { id: 'k1', text: 'stellt Lenas Verhaltensänderungen dar (Aussehen, Freundeskreis, Berufswunsch).', max: 8, stichworte: ['haare', 'freundeskreis', 'freunde', 'ärztin', 'berufswunsch', 'aussehen'], erwartung: ["Haare ständig neu gefärbt", "neuer Freundeskreis", "Berufswunsch Ärztin aufgegeben, jetzt Tätowiererin oder Musikerin"] },
+        { id: 'k2', text: 'beschreibt die Reaktionen der Eltern (Ausgehverbot, Praktikum).', max: 6, stichworte: ['vater', 'mutter', 'verbiet', 'verbot', 'praktikum'], erwartung: ["Vater: Ausgehverbot am Wochenende", "Mutter: drängt auf Praktikum im Krankenhaus"] },
+        { id: 'k3', text: 'gibt Lenas Selbstaussage und ihr Erleben wieder.', max: 4, stichworte: ['unverstanden', 'wer ich bin', 'weiß selbst nicht'], erwartung: ["fühlt sich unverstanden", "weiß selbst nicht, wer sie ist"] },
         { id: 'k4', text: 'erfüllt ein weiteres aufgabenbezogenes Kriterium.', max: 2, stichworte: [], zusatz: true }
       ]},
       { id: 'a2', nr: 2, operator: 'erläutern', text: 'Erläutern Sie Lenas Situation mithilfe des Modells der psychosozialen Entwicklung nach Erikson.', kriterien: [
-        { id: 'k5', text: 'stellt Eriksons Modell in Grundzügen dar (Stufen, psychosoziale Krise, Bewältigung).', max: 8, stichworte: ['stufe', 'krise', 'phase', 'acht', 'bewältig'] },
-        { id: 'k6', text: 'ordnet Lena der Stufe „Identität vs. Identitätsdiffusion“ zu.', max: 8, stichworte: ['identitätsdiffusion', 'diffusion', 'identität', 'adoleszenz', 'jugendalter'] },
-        { id: 'k7', text: 'erläutert Lenas Verhalten als Erprobung von Rollen im psychosozialen Moratorium.', max: 10, stichworte: ['moratorium', 'rollen', 'ausprobier', 'erprob', 'experiment'] },
-        { id: 'k8', text: 'bezieht Lenas Selbstaussage auf die Gefahr der Identitätsdiffusion.', max: 4, stichworte: ['wer ich bin', 'weiß selbst nicht', 'diffus', 'orientierungslos'] },
+        { id: 'k5', text: 'stellt Eriksons Modell in Grundzügen dar (Stufen, psychosoziale Krise, Bewältigung).', max: 8, stichworte: ['stufe', 'krise', 'phase', 'acht', 'bewältig'], erwartung: ["acht Stufen über die Lebensspanne", "je Stufe eine psychosoziale Krise mit zwei Polen", "Bewältigung als Grundlage der nächsten Stufe"] },
+        { id: 'k6', text: 'ordnet Lena der Stufe „Identität vs. Identitätsdiffusion“ zu.', max: 8, stichworte: ['identitätsdiffusion', 'diffusion', 'identität', 'adoleszenz', 'jugendalter'], erwartung: ["Stufe 5: Identität vs. Identitätsdiffusion", "typisch für das Jugendalter"] },
+        { id: 'k7', text: 'erläutert Lenas Verhalten als Erprobung von Rollen im psychosozialen Moratorium.', max: 10, stichworte: ['moratorium', 'rollen', 'ausprobier', 'erprob', 'experiment'], erwartung: ["psychosoziales Moratorium als gesellschaftlich gewährte Schonzeit", "Haarfarbe, Freunde, Berufsideen als Rollenerprobung", "Erprobung ist entwicklungsnotwendig, kein Fehlverhalten"] },
+        { id: 'k8', text: 'bezieht Lenas Selbstaussage auf die Gefahr der Identitätsdiffusion.', max: 4, stichworte: ['wer ich bin', 'weiß selbst nicht', 'diffus', 'orientierungslos'], erwartung: ["Selbstaussage als Zeichen der Krise", "Gefahr der Diffusion, wenn keine Festlegung gelingt"] },
         { id: 'k9', text: 'erfüllt ein weiteres aufgabenbezogenes Kriterium.', max: 2, stichworte: [], zusatz: true }
       ]},
       { id: 'a3', nr: 3, operator: 'beurteilen', text: 'Beurteilen Sie die Reaktionen der Eltern aus Sicht der Theorie Eriksons.', kriterien: [
-        { id: 'k10', text: 'beurteilt das Ausgehverbot des Vaters als Einschränkung des Moratoriums.', max: 9, stichworte: ['ausgehverbot', 'verbot', 'vater', 'einschränk'] },
-        { id: 'k11', text: 'beurteilt das Drängen der Mutter (Gefahr einer übernommenen Identität).', max: 9, stichworte: ['mutter', 'praktikum', 'übernommen', 'vorgegeben', 'festleg'] },
-        { id: 'k12', text: 'entwickelt ein begründetes Gesamturteil, ggf. mit Handlungsalternativen der Eltern.', max: 8, stichworte: ['insgesamt', 'fazit', 'abschließend', 'sollten', 'besser wäre'] },
+        { id: 'k10', text: 'beurteilt das Ausgehverbot des Vaters als Einschränkung des Moratoriums.', max: 9, stichworte: ['ausgehverbot', 'verbot', 'vater', 'einschränk'], erwartung: ["Verbot nimmt Erprobungsräume", "Krise wird nicht bearbeitet", "berechtigte Sorge der Eltern abwägen"] },
+        { id: 'k11', text: 'beurteilt das Drängen der Mutter (Gefahr einer übernommenen Identität).', max: 9, stichworte: ['mutter', 'praktikum', 'übernommen', 'vorgegeben', 'festleg'], erwartung: ["Druck zur frühen Festlegung", "Gefahr einer übernommenen Identität"] },
+        { id: 'k12', text: 'entwickelt ein begründetes Gesamturteil, ggf. mit Handlungsalternativen der Eltern.', max: 8, stichworte: ['insgesamt', 'fazit', 'abschließend', 'sollten', 'besser wäre'], erwartung: ["abwägendes Gesamturteil", "Alternativen: Gespräch, begleitete Freiräume"] },
         { id: 'k13', text: 'erfüllt ein weiteres aufgabenbezogenes Kriterium.', max: 2, stichworte: [], zusatz: true }
       ]}
     ],

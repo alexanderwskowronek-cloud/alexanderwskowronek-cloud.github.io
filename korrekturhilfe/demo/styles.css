@@ -91,3 +91,7 @@ textarea{resize:vertical;margin:.5rem 0}
 .material summary{color:var(--acc);font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
 .material p{color:var(--sub);font-size:.9375rem}
 .btn.weiter{margin-top:1rem}
+.erw{margin:.25rem 0 .5rem;font-size:.875rem;color:var(--sub)}
+.erw summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:32px;display:flex;align-items:center}
+.erw ul{margin:.25rem 0 0;padding-left:1.1rem}
+.erw li{margin:.1rem 0}
