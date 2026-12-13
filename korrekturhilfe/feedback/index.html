@@ -89,20 +89,27 @@ button{font:inherit;font-weight:600;min-height:50px;width:100%;border-radius:12p
 <label class="opt"><input type="radio" name="genehmigung" value="nein">Nein</label>
 <label class="opt"><input type="radio" name="genehmigung" value="weiß nicht">Weiß ich nicht</label>
 </fieldset>
-<fieldset><legend>Bilingual: Wie zählt die Fremdsprache bei euch in der Darstellungsleistung?</legend>
-<label class="opt"><input type="radio" name="bili" value="nur positiv">Nur positiv (Fehler senken die Note nicht)</label>
-<label class="opt"><input type="radio" name="bili" value="symmetrisch">In beide Richtungen</label>
-<label class="opt"><input type="radio" name="bili" value="gar nicht">Gar nicht</label>
-<label class="opt"><input type="radio" name="bili" value="unterrichte nicht bilingual">Unterrichte ich nicht bilingual</label>
+<fieldset><legend>Bilingual, Sek I (Klasse 7–10): Wie werden Fehler in der Fremdsprache behandelt?</legend>
+<label class="opt"><input type="radio" name="bili_sek1" value="korrigiert, nicht bewertet">Korrigiert, aber nicht bewertet</label>
+<label class="opt"><input type="radio" name="bili_sek1" value="nur positiv berücksichtigt">Gute Sprache zählt positiv, Fehler nicht</label>
+<label class="opt"><input type="radio" name="bili_sek1" value="fließt in die Note ein">Fließt in die Note ein</label>
+<label class="opt"><input type="radio" name="bili_sek1" value="unterrichte dort nicht bilingual">Unterrichte ich dort nicht bilingual</label>
 </fieldset>
+<fieldset><legend>Bilingual, Oberstufe: Wie zählt die Fremdsprache in der Darstellungsleistung?</legend>
+<label class="opt"><input type="radio" name="bili_sek2" value="in beide Richtungen">In beide Richtungen (gute Sprache plus, Fehler minus)</label>
+<label class="opt"><input type="radio" name="bili_sek2" value="nur positiv">Nur positiv</label>
+<label class="opt"><input type="radio" name="bili_sek2" value="zusätzlich Abzug § 13">Zusätzlich Abzug nach § 13 Abs. 2</label>
+<label class="opt"><input type="radio" name="bili_sek2" value="unterrichte dort nicht bilingual">Unterrichte ich dort nicht bilingual</label>
+</fieldset>
+<fieldset><legend>Ergänzungen zum bilingualen Unterricht</legend><textarea name="bili_frei"></textarea></fieldset>
 </section>
 
 <section>
 <h2>4 · Pilot</h2>
-<fieldset><legend>Welches Fach als Nächstes nach EW?</legend>
+<fieldset><legend>Die App startet mit Erziehungswissenschaft. Welches deiner Fächer soll sie als Zweites können?</legend>
 <label class="opt"><input type="radio" name="naechstes" value="Biologie">Biologie</label>
 <label class="opt"><input type="radio" name="naechstes" value="Erdkunde">Erdkunde</label>
-<label class="opt"><input type="radio" name="naechstes" value="bilingual zuerst">Bilinguales Fach zuerst</label>
+<label class="opt"><input type="radio" name="naechstes" value="bilinguales Fach zuerst">Ein bilinguales Fach (Bio oder Erdkunde auf Englisch)</label>
 </fieldset>
 <fieldset><legend>Würdest du den Pilot mit anonymisierten Beispielklausuren testen?</legend>
 <label class="opt"><input type="radio" name="pilot" value="ja">Ja, gern</label>
