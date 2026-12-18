@@ -1,97 +1,97 @@
-/* Automatisch erzeugt aus Krafttraining_Sven.xlsx mit tools/xlsx_import.py – nicht von Hand ändern. */
+/* Neutraler Beispielplan (5 Tage, 19 Übungen) ohne Gewichte und ohne Verlauf. */
 window.VORLAGE = {
- "quelle": "Krafttraining_Sven.xlsx",
- "gelesen": "2026-12-12 11:53",
+ "quelle": "Beispielplan",
+ "gelesen": "2026-12-18",
  "exercises": [
   {
    "id": "u1",
    "nr": 1,
    "name": "Latzug",
-   "startKg": 65.0
+   "startKg": null
   },
   {
    "id": "u2",
    "nr": 2,
    "name": "Ruderzug",
-   "startKg": 60.0
+   "startKg": null
   },
   {
    "id": "u3",
    "nr": 3,
    "name": "Butterfly Reverse (Hintere Schulter)",
-   "startKg": 40.0
+   "startKg": null
   },
   {
    "id": "u4",
    "nr": 4,
    "name": "Brustpresse",
-   "startKg": 65.0
+   "startKg": null
   },
   {
    "id": "u5",
    "nr": 5,
    "name": "Butterfly / Pec-Deck (Brust)",
-   "startKg": 50.0
+   "startKg": null
   },
   {
    "id": "u6",
    "nr": 6,
    "name": "Überzüge am Kabelzug (Latissimus)",
-   "startKg": 55.0
+   "startKg": null
   },
   {
    "id": "u7",
    "nr": 7,
    "name": "Bizeps",
-   "startKg": 25.0
+   "startKg": null
   },
   {
    "id": "u8",
    "nr": 8,
    "name": "Seitheben (Kabel / Maschine)",
-   "startKg": 15.0
+   "startKg": null
   },
   {
    "id": "u9",
    "nr": 9,
    "name": "Trizepsstrecker am Kabelzug",
-   "startKg": 45.0
+   "startKg": null
   },
   {
    "id": "u10",
    "nr": 10,
    "name": "Trizeps Überkopf am Kabelzug",
-   "startKg": 45.0
+   "startKg": null
   },
   {
    "id": "u11",
    "nr": 11,
    "name": "Bauchmaschine liegend",
-   "startKg": 85.0
+   "startKg": null
   },
   {
    "id": "u12",
    "nr": 12,
    "name": "Rückenstrecker-Maschine",
-   "startKg": 60.0
+   "startKg": null
   },
   {
    "id": "u13",
    "nr": 13,
    "name": "Leg Extensions (Beinstrecker)",
-   "startKg": 90.0
+   "startKg": null
   },
   {
    "id": "u14",
    "nr": 14,
    "name": "Beinpresse",
-   "startKg": 150.0
+   "startKg": null
   },
   {
    "id": "u15",
    "nr": 15,
    "name": "Beinbeuger",
-   "startKg": 65.0
+   "startKg": null
   },
   {
    "id": "u16",
@@ -103,13 +103,13 @@ window.VORLAGE = {
    "id": "u17",
    "nr": 17,
    "name": "Adductor (Adduktoren)",
-   "startKg": 35.0
+   "startKg": null
   },
   {
    "id": "u18",
    "nr": 18,
    "name": "Abductor (Abduktoren)",
-   "startKg": 50.0
+   "startKg": null
   },
   {
    "id": "u19",
@@ -126,32 +126,32 @@ window.VORLAGE = {
    "items": [
     {
      "exId": "u1",
-     "kg": 65.0,
+     "kg": null,
      "tabWdh": 0
     },
     {
      "exId": "u2",
-     "kg": 60.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u3",
-     "kg": 40.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u6",
-     "kg": 55.0,
+     "kg": null,
      "tabWdh": 0
     },
     {
      "exId": "u7",
-     "kg": 25.0,
-     "tabWdh": 8
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u11",
-     "kg": 85.0,
+     "kg": null,
      "tabWdh": 0
     }
    ]
@@ -163,32 +163,32 @@ window.VORLAGE = {
    "items": [
     {
      "exId": "u13",
-     "kg": 90.0,
-     "tabWdh": 6
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u14",
-     "kg": 150.0,
+     "kg": null,
      "tabWdh": 0
     },
     {
      "exId": "u15",
-     "kg": 65.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u16",
-     "kg": 0.0,
-     "tabWdh": null
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u12",
-     "kg": 60.0,
-     "tabWdh": 8
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u11",
-     "kg": 85.0,
+     "kg": null,
      "tabWdh": 0
     }
    ]
@@ -200,32 +200,32 @@ window.VORLAGE = {
    "items": [
     {
      "exId": "u4",
-     "kg": 65.0,
-     "tabWdh": 6
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u5",
-     "kg": 50.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u8",
-     "kg": 15.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u9",
-     "kg": 45.0,
-     "tabWdh": 4
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u10",
-     "kg": 45.0,
-     "tabWdh": 6
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u11",
-     "kg": 85.0,
+     "kg": null,
      "tabWdh": 0
     }
    ]
@@ -237,33 +237,33 @@ window.VORLAGE = {
    "items": [
     {
      "exId": "u13",
-     "kg": 90.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u14",
-     "kg": 150.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u15",
-     "kg": 65.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u17",
-     "kg": 35.0,
-     "tabWdh": 5
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u18",
-     "kg": 50.0,
-     "tabWdh": 10
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u16",
-     "kg": 0.0,
-     "tabWdh": null
+     "kg": null,
+     "tabWdh": 0
     }
    ]
   },
@@ -274,187 +274,36 @@ window.VORLAGE = {
    "items": [
     {
      "exId": "u4",
-     "kg": 65.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u1",
-     "kg": 65.0,
+     "kg": null,
      "tabWdh": 0
     },
     {
      "exId": "u2",
-     "kg": 60.0,
-     "tabWdh": 6
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u8",
-     "kg": 15.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u7",
-     "kg": 25.0,
-     "tabWdh": 7
+     "kg": null,
+     "tabWdh": 0
     },
     {
      "exId": "u9",
-     "kg": 45.0,
+     "kg": null,
      "tabWdh": 0
     }
    ]
   }
  ],
- "history": [
-  {
-   "date": "2026-08-28",
-   "exId": "u1",
-   "kg": 60.0,
-   "reps": 8
-  },
-  {
-   "date": "2026-09-07",
-   "exId": "u1",
-   "kg": 65.0,
-   "reps": 6
-  },
-  {
-   "date": "2026-08-28",
-   "exId": "u2",
-   "kg": 65.0,
-   "reps": 8
-  },
-  {
-   "date": "2026-09-07",
-   "exId": "u2",
-   "kg": 70.0,
-   "reps": 7
-  },
-  {
-   "date": "2026-08-31",
-   "exId": "u3",
-   "kg": 45.0,
-   "reps": 7
-  },
-  {
-   "date": "2026-08-28",
-   "exId": "u4",
-   "kg": 60.0,
-   "reps": 8
-  },
-  {
-   "date": "2026-09-02",
-   "exId": "u4",
-   "kg": 60.0,
-   "reps": 5
-  },
-  {
-   "date": "2026-09-04",
-   "exId": "u4",
-   "kg": 60.0,
-   "reps": 7
-  },
-  {
-   "date": "2026-09-02",
-   "exId": "u5",
-   "kg": 50.0,
-   "reps": 7
-  },
-  {
-   "date": "2026-08-31",
-   "exId": "u6",
-   "kg": 50.0,
-   "reps": 8
-  },
-  {
-   "date": "2026-09-07",
-   "exId": "u6",
-   "kg": 55.0,
-   "reps": 7
-  },
-  {
-   "date": "2026-08-28",
-   "exId": "u7",
-   "kg": 25.0,
-   "reps": 4
-  },
-  {
-   "date": "2026-09-07",
-   "exId": "u7",
-   "kg": 25.0,
-   "reps": 8
-  },
-  {
-   "date": "2026-08-28",
-   "exId": "u8",
-   "kg": 15.0,
-   "reps": 7
-  },
-  {
-   "date": "2026-08-28",
-   "exId": "u9",
-   "kg": 50.0,
-   "reps": 6
-  },
-  {
-   "date": "2026-09-04",
-   "exId": "u9",
-   "kg": 50.0,
-   "reps": 8
-  },
-  {
-   "date": "2026-09-02",
-   "exId": "u10",
-   "kg": 40.0,
-   "reps": 7
-  },
-  {
-   "date": "2026-08-31",
-   "exId": "u11",
-   "kg": 60.0,
-   "reps": 10
-  },
-  {
-   "date": "2026-09-07",
-   "exId": "u11",
-   "kg": 70.0,
-   "reps": 8
-  },
-  {
-   "date": "2026-09-01",
-   "exId": "u12",
-   "kg": 55.0,
-   "reps": 10
-  },
-  {
-   "date": "2026-09-01",
-   "exId": "u13",
-   "kg": 75.0,
-   "reps": 10
-  },
-  {
-   "date": "2026-09-03",
-   "exId": "u13",
-   "kg": 80.0,
-   "reps": 8
-  },
-  {
-   "date": "2026-09-01",
-   "exId": "u14",
-   "kg": 149.0,
-   "reps": 8
-  },
-  {
-   "date": "2026-09-01",
-   "exId": "u15",
-   "kg": 60.0,
-   "reps": 7
-  },
-  {
-   "date": "2026-09-03",
-   "exId": "u17",
-   "kg": 35.0,
-   "reps": 5
-  }
- ]
+ "history": []
 };

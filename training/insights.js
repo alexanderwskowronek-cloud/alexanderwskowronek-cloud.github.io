@@ -1,4 +1,4 @@
-/* Satzwerk – Auswertungen: Muskelkarte, Erholung, Balance, Wochenziele, Konsistenz, Level, Entwicklungsstufen, Trends.
+/* Satzheft – Auswertungen: Muskelkarte, Erholung, Balance, Wochenziele, Konsistenz, Level, Entwicklungsstufen, Trends.
    Liest nur Daten über window.Tagebuch; ändert nichts. */
 (function () {
   'use strict';

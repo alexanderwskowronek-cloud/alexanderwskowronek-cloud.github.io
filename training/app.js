@@ -1,8 +1,8 @@
-/* Satzwerk (Arbeitstitel) – Trainingstagebuch. Vanilla JS, Daten nur lokal (localStorage). */
+/* Satzheft – Trainingstagebuch. Vanilla JS, Daten nur lokal (localStorage). */
 (function () {
   'use strict';
   var KEY = 'tagebuch.v1';
-  var APP = 'Satzwerk'; // Arbeitstitel (EV-261212-HQ-2); Tausch: tools/rename.sh
+  var APP = 'Satzheft';
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var state;
@@ -480,7 +480,7 @@
     var st = state.settings;
     $('#st-sets').value = st.sets; $('#st-target').value = st.target; $('#st-step').value = st.step; $('#st-rest').value = st.rest;
     var nT = state.sessions.filter(function (s) { return s.src === 'app'; }).length;
-    $('#vl-info').textContent = 'Eingelesen aus ' + state.vorlage.quelle + ' (' + state.exercises.length + ' Übungen, ' + state.plans.length +
+    $('#vl-info').textContent = 'Vorlage eingelesen (' + state.exercises.length + ' Übungen, ' + state.plans.length +
       ' Tage). Gespeicherte Trainings in der App: ' + nT + '.';
   }
   function bindSettings() {

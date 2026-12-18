@@ -1,4 +1,4 @@
-/* Satzwerk – Design-System: dunkel, Systemschrift, Energieverlauf. Keine externen Fonts. */
+/* Satzheft – Design-System: dunkel, Systemschrift, Energieverlauf. Keine externen Fonts. */
 :root {
   color-scheme: dark;
   --bg: #000; --s1: #1c1c1e; --s2: #2c2c2e; --s3: #3a3a3c;
