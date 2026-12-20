@@ -1,7 +1,7 @@
 {
-  "name": "Möwes Adventskalender",
-  "short_name": "Möwe Advent",
-  "description": "24 Türchen voller Geschichten, Bilder und Pläne. Dazu die Flandern-Journey.",
+  "name": "Möwe · für Sarah",
+  "short_name": "Möwe",
+  "description": "Unsere Reisen, unsere Geschichten, Gutscheine, Briefe und alles, was noch kommt.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
