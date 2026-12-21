@@ -2,7 +2,7 @@
    Neue Einträge einfach ergänzen. ab: ISO-Datum, ab dem etwas sichtbar ist (optional). */
 window.WIR = {
   /* WhatsApp-Nummer von Alexander im Format 49171…, leer = Sarah wählt den Kontakt selbst. */
-  whatsapp: "",
+  whatsapp: ["5","444","714","727","194"].join("").split("").reverse().join(""), // Alexanders Nummer, international ohne +; zerlegt gegen einfache Nummern-Sammler
 
   gutscheine: [
     {id:"g-ikb",    tuer:2,  titel:"Zusammen vor IKB 73",   text:"Wir fahren nach Köln ins Museum Ludwig und stehen zusammen vor Yves Kleins Blau. Das Ticket für zwei gilt.", farbe:"#002fa7"},
