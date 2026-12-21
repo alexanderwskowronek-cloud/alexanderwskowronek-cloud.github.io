@@ -1,5 +1,5 @@
 /* Möwe · die App für Sarah. Bereiche: Heute, Reisen, Wir, Brief.
-   Inhalte stehen in daten/*.js, die Karte in weltkarte.js. Alles läuft ohne Server;
+   Inhalte kommen entschlüsselt aus schloss.js (Quelle: privates Repository), die Karte in weltkarte.js. Alles läuft ohne Server;
    Merkzustände (geöffnete Türchen, Herzen, Gutscheine) bleiben auf dem Gerät. */
 (function(){
 "use strict";
@@ -87,14 +87,26 @@ function paintArts(root){$$("canvas[data-art]",root).forEach(c=>compose(c,+c.dat
 
 /* ---------- Medien ---------- */
 const pObj=p=>typeof p==="string"?{src:p}:p;
+/* Medien liegen verschlüsselt vor: Tags tragen data-m, die Quelle setzt hydrate() erst beim Sichtbarwerden. */
+const PIX="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const mAttr=(a,v)=>`data-m-${a}="${esc(v)}"`;
 function mediaTag(p,{still=false}={}){
   p=pObj(p);
   if(/\.mp4$/i.test(p.src)){
-    if(still&&p.poster) return `<img src="${esc(p.poster)}" alt="${esc(p.cap||"")}" loading="lazy">`;
-    return `<video src="${esc(p.src)}" ${p.poster?`poster="${esc(p.poster)}"`:""} muted autoplay loop playsinline preload="metadata" aria-label="${esc(p.cap||"Video")}"></video>`;
+    if(still&&p.poster) return `<img src="${PIX}" ${mAttr("src",p.poster)} alt="${esc(p.cap||"")}">`;
+    return `<video ${mAttr("src",p.src)} ${p.poster?mAttr("poster",p.poster):""} muted autoplay loop playsinline preload="metadata" aria-label="${esc(p.cap||"Video")}"></video>`;
   }
-  return `<img src="${esc(p.src)}" alt="${esc(p.cap||"")}" loading="lazy">`;
+  return `<img src="${PIX}" ${mAttr("src",p.src)} alt="${esc(p.cap||"")}">`;
 }
+const medium=path=>window.moeweMedium?window.moeweMedium(path):Promise.resolve(path);
+function hydrateOne(el){
+  if(el.dataset.mDone) return; el.dataset.mDone="1";
+  if(el.dataset.mPoster) medium(el.dataset.mPoster).then(u=>{el.poster=u;}).catch(()=>{});
+  medium(el.dataset.mSrc).then(u=>{el.src=u; if(el.tagName==="VIDEO"){const pr=el.play&&el.play(); if(pr&&pr.catch) pr.catch(()=>{});}}).catch(()=>el.classList.add("m-fehlt"));
+}
+const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);hydrateOne(e.target);}}),{rootMargin:"600px 0px"}):null;
+function hydrate(root=document){$$("[data-m-src]:not([data-m-done]):not([data-m-watch])",root).forEach(el=>{if(io){el.dataset.mWatch="1";io.observe(el);}else hydrateOne(el);});}
+let hq=0; new MutationObserver(()=>{if(!hq){hq=1;requestAnimationFrame(()=>{hq=0;hydrate();});}}).observe(document.body,{childList:true,subtree:true});
 function photoHTML(list,seed){
   if(list&&list.length) return `<div class="photos ${list.length>1?"two":""}">${list.map(p=>`<figure>${mediaTag(p)}${pObj(p).cap?`<figcaption>${esc(pObj(p).cap)}</figcaption>`:""}</figure>`).join("")}</div>`;
   return `<div class="photos"><canvas data-art="${seed}" aria-hidden="true"></canvas></div>`;
@@ -342,7 +354,7 @@ function renderReiseSeg(){
   paintArts(el);
 }
 function tripCard(t){
-  return `<button class="trip" type="button" data-reise="${t.id}" style="--tc:${t.farbe||"#ff2d87"}"><img src="${esc(t.cover)}" alt="" loading="lazy"><span class="tin"><span class="tz">${esc(t.zeit)}</span><span class="th">${esc(t.titel)}</span><span class="to">${esc(t.orte)}</span></span></button>`;
+  return `<button class="trip" type="button" data-reise="${t.id}" style="--tc:${t.farbe||"#ff2d87"}"><img src="${PIX}" ${mAttr("src",t.cover)} alt=""><span class="tin"><span class="tz">${esc(t.zeit)}</span><span class="th">${esc(t.titel)}</span><span class="to">${esc(t.orte)}</span></span></button>`;
 }
 function futureCard(z){
   store.herz["seen-"+z.id]=true; save();

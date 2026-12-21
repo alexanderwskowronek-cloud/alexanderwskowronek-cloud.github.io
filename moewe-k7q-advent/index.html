@@ -338,9 +338,47 @@ nav.tabs button[aria-current="page"]{color:var(--gold)}
 nav.tabs button[aria-current="page"] svg{filter:drop-shadow(0 0 6px rgba(228,255,26,.7))}
 nav.tabs button[aria-current="page"]::before{content:"";position:absolute;top:-3px;left:28%;right:28%;height:3px;background:var(--brick);box-shadow:0 0 10px var(--brick)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
+/* Schloss: Begrüßung beim ersten Öffnen, danach nur ein kurzer Startbildschirm */
+#schloss{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 80% at 80% 0%,#1846d6 0%,#002fa7 45%,#001a66 100%);color:#fff;display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));transition:opacity .4s ease,visibility .4s}
+#schloss.auf{opacity:0;visibility:hidden}
+#schloss .sbox{width:100%;max-width:380px;display:grid;gap:14px;text-align:left}
+#schloss .gull{width:72px;height:36px;color:#e4ff1a;animation:gleit 3.2s ease-in-out infinite}
+@keyframes gleit{50%{transform:translateY(-6px) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){#schloss .gull{animation:none}}
+#schloss h1{font:600 40px/1.05 var(--f-display);margin:0;letter-spacing:-.01em}
+#schloss h1 em{color:#e4ff1a;font-style:italic;font-weight:500}
+#schloss p{margin:0;font-size:16px;line-height:1.45;color:rgba(255,255,255,.85)}
+#schloss .frageteil{display:none;gap:14px}
+#schloss.frage .frageteil{display:grid}
+#schloss label{font:600 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#e4ff1a}
+#schlossIn{width:100%;font:500 19px/1.2 var(--f-mono);padding:15px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(0,10,60,.35);color:#fff;outline:none}
+#schlossIn:focus{border-color:#e4ff1a;box-shadow:0 0 0 4px rgba(228,255,26,.25)}
+#schlossIn::placeholder{color:rgba(255,255,255,.45)}
+#schlossBtn{appearance:none;border:0;border-radius:999px;padding:15px 22px;font:700 16px/1 inherit;font-family:inherit;background:#e4ff1a;color:#001a66;cursor:pointer}
+#schlossBtn:disabled{opacity:.6}
+#schlossMsg{min-height:1.45em;font-size:15px;color:#fff}
+#schloss.laedt .gull{animation-duration:1.2s}
+.m-fehlt{background:repeating-linear-gradient(45deg,#e9eaf3 0 8px,#f4f5fa 8px 16px)}
 </style>
 </head>
 <body data-view="heute">
+<div id="schloss" role="dialog" aria-modal="true" aria-labelledby="schlossH">
+  <div class="sbox">
+    <svg class="gull" viewBox="0 0 72 36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22C14 8 26 8 36 24C46 8 58 8 68 22"/></svg>
+    <h1 id="schlossH">Für <em>Sarah</em></h1>
+    <div class="frageteil">
+      <p>Deine Möwe ist verschlossen, damit sie nur dir gehört. Gib deinen Schlüssel ein. Das musst du nur einmal machen.</p>
+      <form id="schlossForm" autocomplete="off">
+        <div style="display:grid;gap:10px">
+          <label for="schlossIn">Dein Schlüssel</label>
+          <input id="schlossIn" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="wort-wort-wort-wort-1234" aria-describedby="schlossMsg">
+          <button id="schlossBtn" type="submit">Öffnen</button>
+        </div>
+      </form>
+    </div>
+    <p id="schlossMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
 <header class="hero">
   <canvas id="heroArt" aria-hidden="true"></canvas>
   <div class="wrap">
@@ -376,13 +414,7 @@ nav.tabs button[aria-current="page"]::before{content:"";position:absolute;top:-3
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="weltkarte.js?v=3"></script>
-<script src="daten/advent-2026.js?v=3"></script>
-<script src="daten/flandern.js?v=3"></script>
-<script src="daten/reisen.js?v=3"></script>
-<script src="daten/orte.js?v=3"></script>
-<script src="daten/wir.js?v=3"></script>
-<script src="daten/zukunft.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="schloss.js?v=4"></script>
 <script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body>
 </html>
