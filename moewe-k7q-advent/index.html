@@ -358,6 +358,12 @@ nav.tabs button[aria-current="page"]::before{content:"";position:absolute;top:-3
 #schlossBtn:disabled{opacity:.6}
 #schlossMsg{min-height:1.45em;font-size:15px;color:#fff}
 #schloss.laedt .gull{animation-duration:1.2s}
+.maphead{position:relative}
+.editbtn{margin-top:10px;appearance:none;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;font:600 13.5px/1 inherit;font-family:inherit;cursor:pointer}
+.editbtn[aria-pressed="true"]{background:#e4ff1a;border-color:#e4ff1a;color:#001a66}
+.mapcard.editing .worldmap{box-shadow:inset 0 0 0 3px #e4ff1a}
+.mapcard.editing .land path{cursor:copy}
+.placelist .btn.small{margin-top:8px;display:inline-flex}
 .m-fehlt{background:repeating-linear-gradient(45deg,#e9eaf3 0 8px,#f4f5fa 8px 16px)}
 </style>
 </head>

@@ -10,7 +10,7 @@ const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TZ="Europe/Berlin";
 const LS_KEY="moewe-advent.v1"; // alter Schlüssel bleibt, damit geöffnete Türchen erhalten bleiben
-let store={opened:{},view:"heute",reiseSeg:"erlebt",wirSeg:"gutscheine",brief:null,city:null,cat:"Alle",herz:{},wann:{},eingeloest:{},liste:{},moment:0,zoom:"welt"};
+let store={opened:{},view:"heute",reiseSeg:"erlebt",wirSeg:"gutscheine",brief:null,city:null,cat:"Alle",herz:{},wann:{},eingeloest:{},liste:{},moment:0,zoom:"welt",meine:{},karteEdit:false};
 try{const raw=localStorage.getItem(LS_KEY); if(raw) store=Object.assign(store,JSON.parse(raw));}catch(e){}
 const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(store));}catch(e){}};
 
@@ -243,12 +243,15 @@ function allPins(){
 const PINS=allPins();
 const homeLand=(ORTE.find(o=>o.art==="zuhause")||{}).land;
 const visitedLand=(()=>{const m={};PINS.forEach(p=>{if(!p.land||p.land===homeLand)return;if(p.art==="gemeinsam")m[p.land]="gemeinsam";else if(p.art==="sarah"&&!m[p.land])m[p.land]="sarah";});return m;})();
-function countryPaths(cls=""){return WK.countries.map(c=>`<path d="${c.d}" data-c="${c.c||""}" data-i="${c.i}" class="${cls}${visitedLand[c.i]?" v-"+visitedLand[c.i]:""}"><title>${esc(c.n)}</title></path>`).join("");}
+/* Sarah trägt ihre Länder selbst ein: store.meine[ISO]=true (bleibt auf dem Gerät, per WhatsApp an Alexander). */
+const landArt=iso=>visitedLand[iso]==="gemeinsam"?"gemeinsam":(visitedLand[iso]||(store.meine||{})[iso])?"sarah":"";
+const landName=Object.fromEntries(WK.countries.map(c=>[c.i,c.n]));
+function countryPaths(cls=""){return WK.countries.map(c=>`<path d="${c.d}" data-c="${c.c||""}" data-i="${c.i}" class="${cls}${landArt(c.i)?" v-"+landArt(c.i):""}"><title>${esc(c.n)}</title></path>`).join("");}
 let miniCache=null;
 function miniMapSVG(){
   if(miniCache) return miniCache;
   const b=fitBox(boxOfGeo([-11,35],[30,62]),0);
-  miniCache=`<svg viewBox="${b.join(" ")}" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><g class="land">${WK.countries.filter(c=>c.c==="eu"||c.c==="af"||c.c==="as").map(c=>`<path d="${c.d}" class="${visitedLand[c.i]?"v-"+visitedLand[c.i]:""}"/>`).join("")}</g>${PINS.filter(p=>p.art!=="zuhause").map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.1" class="pin p-${p.art}"/>`).join("")}</svg>`;
+  miniCache=`<svg viewBox="${b.join(" ")}" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><g class="land">${WK.countries.filter(c=>c.c==="eu"||c.c==="af"||c.c==="as").map(c=>`<path d="${c.d}" class="${landArt(c.i)?"v-"+landArt(c.i):""}"/>`).join("")}</g>${PINS.filter(p=>p.art!=="zuhause").map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.1" class="pin p-${p.art}"/>`).join("")}</svg>`;
   return miniCache;
 }
 let vb=null, mapEl=null, animId=0;
@@ -293,6 +296,7 @@ function onMapClick(ev){
   if(pinG){showBubble(PINS[+pinG.dataset.pin]);return;}
   const path=ev.target.closest("path[data-c]"); if(!path) return;
   const c=path.dataset.c, iso=path.dataset.i;
+  if(store.karteEdit){toggleLand(path,iso);return;}
   if(store.zoom==="welt"&&c) zoomTo(c);
   else if(store.zoom==="eu"&&["NL","BE","LU","DE"].includes(iso)) zoomTo("nah");
   else if(c&&store.zoom!==c&&!(store.zoom==="nah"&&c==="eu")) zoomTo(c);
@@ -309,6 +313,18 @@ function showBubble(p){
   b.hidden=false;
   const bw=b.offsetWidth; b.style.left=Math.max(6,Math.min(host.width-bw-6,x-bw/2))+"px"; b.style.top=Math.max(6,y-b.offsetHeight-14)+"px";
 }
+function toggleLand(path,iso){
+  store.meine=store.meine||{};
+  if(store.meine[iso]) delete store.meine[iso]; else store.meine[iso]=true;
+  save();
+  path.classList.remove("v-sarah","v-gemeinsam"); const a=landArt(iso); if(a) path.classList.add("v-"+a);
+  toast(store.meine[iso]?`${landName[iso]||iso} eingetragen`:`${landName[iso]||iso} wieder entfernt`);
+  miniCache=null; renderPlaceList();
+}
+function meineText(){
+  const l=Object.keys(store.meine||{}).map(i=>landName[i]||i).sort((a,b)=>a.localeCompare(b,"de"));
+  return `Hallo Honey, hier war ich schon (aus meiner Möwe-Weltkarte):\n${l.map(x=>"• "+x).join("\n")}`;
+}
 function pinsInView(){const [x,y,w,h]=ZOOMS[store.zoom]||ZOOMS.welt;return PINS.filter(p=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h);}
 function renderPlaceList(){
   const el=$("#placeList"); if(!el) return;
@@ -317,7 +333,9 @@ function renderPlaceList(){
   const sec=(title,arr,cls)=>arr.length?`<div class="plgroup"><h4><i class="dot p-${cls}"></i>${title}</h4><p>${arr.map(p=>p.reise?`<button class="plink" type="button" data-reise="${p.reise}">${esc(p.n)}</button>`:esc(p.n)).join(" · ")}</p></div>`:"";
   const cont=store.zoom==="nah"?"eu":store.zoom;
   const heartable=CONT[cont];
-  el.innerHTML=sec("Zusammen dort",g("gemeinsam"),"gemeinsam")+sec("Sarah war hier",g("sarah"),"sarah")+sec("Wunschziele",[...g("wunsch"),...g("idee")],"wunsch")+
+  const meine=Object.keys(store.meine||{}).map(i=>landName[i]||i).sort((a,b)=>a.localeCompare(b,"de"));
+  const meinTeil=store.karteEdit||meine.length?`<div class="plgroup"><h4><i class="dot p-sarah"></i>Deine Länder${meine.length?` (${meine.length})`:""}</h4><p>${meine.length?meine.map(esc).join(" · "):"Noch keins eingetragen. Tipp einfach auf ein Land."}</p>${meine.length?`<a class="btn small" href="${waLink(meineText())}" target="_blank" rel="noopener">${ico.link}An Alexander schicken</a>`:""}</div>`:"";
+  el.innerHTML=meinTeil+sec("Zusammen dort",g("gemeinsam"),"gemeinsam")+sec("Sarah war hier",g("sarah"),"sarah")+sec("Wunschziele",[...g("wunsch"),...g("idee")],"wunsch")+
     (pins.length?"":`<p class="note">Hier steckt noch keine Nadel. Vielleicht wird es Zeit?</p>`)+
     (heartable?`<button class="btn small heartbtn ${store.herz["k-"+cont]?"on":""}" type="button" data-herz="k-${cont}">${store.herz["k-"+cont]?ico.heartFill:ico.heart}${store.herz["k-"+cont]?`${CONT[cont]} steht auf meiner Liste`:`${CONT[cont]}: Da will ich hin`}</button>`:"");
 }
@@ -329,7 +347,8 @@ function renderReisen(){
   if(!segs.some(s=>s[0]===store.reiseSeg)) store.reiseSeg="erlebt";
   const zk=["welt","eu","nah","na","sa","af","as","oc"];
   $("#reisenBody").innerHTML=`
-    <section class="mapcard"><div class="maphead"><h2>Sarahs Weltkarte</h2><p class="sub">Tippe auf einen Kontinent oder eine Nadel.</p></div>
+    <section class="mapcard ${store.karteEdit?"editing":""}"><div class="maphead"><h2>Sarahs Weltkarte</h2><p class="sub" id="mapSub">${store.karteEdit?"Tippe auf jedes Land, in dem du schon warst. Für kleine Länder erst einen Kontinent wählen.":"Tippe auf einen Kontinent oder eine Nadel."}</p>
+        <button class="editbtn" type="button" id="mapEdit" aria-pressed="${!!store.karteEdit}">${store.karteEdit?"Fertig":"Meine Länder eintragen"}</button></div>
       <div class="worldmap" id="worldmap"></div>
       <div class="filters scroller" id="zoomChips">${zk.map(k=>`<button class="fchip" type="button" data-zoom="${k}" aria-pressed="${store.zoom===k}">${ZLABEL[k]}</button>`).join("")}</div>
       <div class="legend"><span><i class="dot p-gemeinsam"></i>Zusammen</span><span><i class="dot p-sarah"></i>Sarah</span><span><i class="dot p-wunsch"></i>Wunsch</span><span><i class="dot p-zuhause"></i>Zuhause</span></div>
@@ -519,6 +538,13 @@ function show(v,{keepScroll=false}={}){
 }
 
 document.addEventListener("click",ev=>{
+  if(ev.target.closest("#mapEdit")){
+    store.karteEdit=!store.karteEdit; save();
+    const card=$(".mapcard"); card.classList.toggle("editing",store.karteEdit);
+    const b=$("#mapEdit"); b.textContent=store.karteEdit?"Fertig":"Meine Länder eintragen"; b.setAttribute("aria-pressed",store.karteEdit);
+    $("#mapSub").textContent=store.karteEdit?"Tippe auf jedes Land, in dem du schon warst. Für kleine Länder erst einen Kontinent wählen.":"Tippe auf einen Kontinent oder eine Nadel.";
+    $("#wmBubble")&&($("#wmBubble").hidden=true); renderPlaceList(); return;
+  }
   const door=ev.target.closest("[data-door]"); if(door){ev.preventDefault(); openDoor(+door.dataset.door); return;}
   const ein=ev.target.closest("[data-einloesen]");
   if(ein){store.eingeloest[ein.dataset.einloesen]=new Date().toISOString(); save(); setTimeout(()=>{renderWir();toast("Eingelöst. Ich freu mich!");},300); return;}
