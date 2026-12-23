@@ -667,9 +667,23 @@ document.addEventListener("keydown",ev=>{
 $("#sheetClose").addEventListener("click",closeSheet);
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet();});
 
+/* ---------- iPhone: Hinweis zum Home-Bildschirm (nur in Safari, einmal wegklickbar) ---------- */
+function installHinweis(){
+  const ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(!ios||window.moeweStandalone) return;
+  try{if(localStorage.getItem("moewe-install-x")) return;}catch(e){}
+  const share='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  const el=document.createElement("div"); el.className="install"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Möwe auf den Home-Bildschirm");
+  el.innerHTML=`<button class="x" type="button" aria-label="Schließen">×</button><h4>Deine Möwe als App</h4><p>So hast du sie immer mit einem Tipp auf dem Home-Bildschirm:</p>
+    <ol><li>Tippe in Safari auf ${share} Teilen (bei neuem Safari erst auf „…“).</li><li>Wähle „Zum Home-Bildschirm“.</li><li>Tippe auf „Hinzufügen“. Fertig, der Schlüssel reist mit.</li></ol>`;
+  el.querySelector(".x").onclick=()=>{try{localStorage.setItem("moewe-install-x","1");}catch(e){} el.remove();};
+  document.body.appendChild(el);
+}
+
 /* ---------- Start ---------- */
 paintHero();
 show("heute");
+setTimeout(installHinweis,1800);
 let rz; window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{paintHero(); if(mapEl&&mapEl.isConnected)drawPins(); if(store.view==="brief")paintGift();},150);});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store.view==="heute"){setHero("heute");}});
 })();

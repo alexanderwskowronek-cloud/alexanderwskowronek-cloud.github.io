@@ -30,7 +30,7 @@ async function ableiten(phrase,cfg){ // ein PBKDF2-Lauf; Schlüssel nicht ausles
   const key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
   return {key,raw:btoa(String.fromCharCode(...raw))};
 }
-async function mitPhrase(phrase,cfg){const {key,raw}=await ableiten(phrase,cfg); await oeffne(key,cfg); await merkeKey(cfg.salz,key,raw);}
+async function mitPhrase(phrase,cfg){const {key,raw}=await ableiten(phrase,cfg); await oeffne(key,cfg); await merkeKey(cfg.salz,key,raw); fuerHomeBildschirm(phrase);}
 async function entschluessle(key,buf){
   const u=new Uint8Array(buf);
   return crypto.subtle.decrypt({name:"AES-GCM",iv:u.subarray(0,12)},key,u.subarray(12));
@@ -47,19 +47,39 @@ window.moeweMedium=function(path){
   return cache.get(path);
 };
 
+/* ---------- iPhone: Home-Bildschirm-App hat eigenen Speicher ----------
+   In Safari aufgeschlossen → der Schlüssel wandert in die Start-Adresse der App (Manifest + Adresse),
+   damit die App vom Home-Bildschirm sich beim ersten Start selbst aufschließt. */
+const STANDALONE=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+function fuerHomeBildschirm(phrase){
+  if(STANDALONE||!phrase) return;
+  let vs=false; try{vs=localStorage.getItem("moewe-vorschau")==="1";}catch(e){}
+  const base=new URL("./",location.href).href, start=base+"#schluessel="+encodeURIComponent(norm(phrase))+(vs?"&vorschau":"");
+  try{history.replaceState(null,"",start);}catch(e){}
+  fetch("manifest.webmanifest").then(r=>r.json()).then(m=>{
+    m.start_url=start; m.scope=base; m.id=base+"?app=moewe-2027";
+    m.icons=(m.icons||[]).map(i=>({...i,src:new URL(i.src,base).href}));
+    const l=document.querySelector('link[rel="manifest"]'); if(l) l.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m));
+  }).catch(()=>{});
+}
+window.moeweStandalone=STANDALONE;
+
 /* ---------- Öffnen ---------- */
 async function oeffne(key,cfg){
   const pt=await entschluessle(key,await hole(cfg.daten)); // falscher Schlüssel → Fehler (GCM prüft)
   KEY=key;
   const url=URL.createObjectURL(new Blob([pt],{type:"text/javascript"}));
   await ladeSkript(url); URL.revokeObjectURL(url);
-  await ladeSkript("app.js?v=5");
+  await ladeSkript("app.js?v=6");
   const l=$("#schloss"); if(l){l.classList.add("auf"); setTimeout(()=>l.remove(),450);}
 }
 
 function zeigeSchloss(cfg,meldung){
   const l=$("#schloss"), f=$("#schlossForm"), i=$("#schlossIn"), m=$("#schlossMsg"), b=$("#schlossBtn");
   l.classList.add("frage"); if(meldung) m.textContent=meldung;
+  if(STANDALONE&&!meldung){const t=l.querySelector(".frageteil p"); if(t) t.textContent="Willkommen auf deinem Home-Bildschirm! Gib hier einmal deinen Schlüssel ein, danach öffnet sich die Möwe sofort.";}
+  const pb=$("#schlossPaste");
+  if(pb&&navigator.clipboard&&navigator.clipboard.readText){pb.hidden=false; pb.onclick=async()=>{try{const t=(await navigator.clipboard.readText()||"").trim(); const mm=t.match(/schluessel=([^&\s]+)/); i.value=mm?decodeURIComponent(mm[1]):t; i.focus();}catch(e){m.textContent="Einfügen ging nicht. Tippe lange ins Feld und wähle „Einsetzen“.";}};}
   setTimeout(()=>i.focus(),300);
   f.onsubmit=async ev=>{
     ev.preventDefault();
@@ -91,7 +111,7 @@ function zeigeSchloss(cfg,meldung){
   if(hm){
     const phrase=decodeURIComponent(hm[1]);
     const rest=location.hash.slice(1).split("&").filter(p=>p&&!p.startsWith("schluessel=")).join("&");
-    history.replaceState(null,"",location.pathname+location.search+(rest?"#"+rest:""));
+    history.replaceState(null,"",location.pathname+location.search+(rest?"#"+rest:"")); // fuerHomeBildschirm() setzt sie in Safari wieder
     try{await mitPhrase(phrase,cfg); return;}catch(e){return zeigeSchloss(cfg,"Der Link hat nicht gepasst. Gib den Schlüssel von deiner Karte ein.");}
   }
   const key=await ladeKey(cfg.salz);

@@ -10,8 +10,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Möwe">
 <meta name="theme-color" content="#2b3a8c">
+<meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1260x2736.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -29,11 +41,11 @@
   --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root{
-  --paper:#10131f; --card:#1a1e2d; --ink:#e8eee9; --muted:#a3b0a7; --line:#28332c;
-  --ultramarine:#9fb0f0; --accent:#9fb0f0; --accent-ink:#0f1612; --chip:#222d26;
+  --paper:#10131f; --card:#1a1e2d; --ink:#eceef6; --muted:#a7adc0; --line:#2a3042;
+  --ultramarine:#9fb0f0; --accent:#9fb0f0; --accent-ink:#10131f; --chip:#242a3d;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.3); color-scheme:dark}}
-:root{padding-top:env(safe-area-inset-top,0px)}
-html{background:var(--hero)}
+
+
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 img{max-width:100%}
@@ -367,7 +379,21 @@ nav.tabs button[aria-current="page"]::before{content:"";position:absolute;top:-3
 .m-fehlt{background:repeating-linear-gradient(45deg,#e9eaf3 0 8px,#f4f5fa 8px 16px)}
 
 /* ---- Majorelle & Salbei: ruhige Flächen statt Leuchten ---- */
-html{background:var(--paper)}
+/* iPhone: Statusleiste liegt über dem Kopfbereich (black-translucent), Überscrollen oben blau, unten Papier */
+html{background:linear-gradient(var(--hero) 0 50%,var(--paper) 50% 100%);-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.hero .wrap{padding-top:calc(30px + env(safe-area-inset-top,0px))}
+.hero .wrap{min-height:calc(212px + env(safe-area-inset-top,0px))}
+body[data-view="reise"] .hero .wrap,body[data-view="wir"] .hero .wrap,body[data-view="brief"] .hero .wrap,body[data-view="reisen"] .hero .wrap{min-height:calc(176px + env(safe-area-inset-top,0px))}
+button,a,.door,.trip,.tile{touch-action:manipulation}
+#schlossPaste{appearance:none;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:999px;padding:13px 20px;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.install{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:35;background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 18px 50px rgba(18,24,70,.28);padding:16px 16px 14px;display:grid;gap:8px;max-width:520px;margin:0 auto}
+.install h4{margin:0;font:600 18px/1.2 var(--f-display)}
+.install p{margin:0;font-size:14.5px;color:var(--muted)}
+.install ol{margin:2px 0 0;padding-left:20px;font-size:14.5px;display:grid;gap:4px}
+.install svg{width:17px;height:17px;vertical-align:-3px;color:var(--hero)}
+.install .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:var(--chip);font-size:20px;cursor:pointer;color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.install{animation:up .4s cubic-bezier(.2,.8,.2,1)}}
 .hero h1,.hero p{text-shadow:none}
 .hero::after{background:linear-gradient(100deg,rgba(18,24,70,.72) 0%,rgba(18,24,70,.35) 60%,rgba(18,24,70,0) 95%)}
 .hero h1 em{color:#dfe3f8}
@@ -447,6 +473,18 @@ nav.tabs button[aria-current="page"]::before{top:-1px;left:34%;right:34%;height:
 .m-fehlt{background:repeating-linear-gradient(45deg,#e6e9f4 0 8px,#f3f4f9 8px 16px)}
 /* Unser 2027 */
 .plan{background:var(--card);border-radius:var(--r-l);box-shadow:var(--shadow);overflow:hidden;margin-top:12px}
+@media (prefers-color-scheme: dark){
+ .worldmap,.maptile .tmap{background:#171c2b}
+ .land path,.maptile .land path{fill:#2f3850;stroke:#171c2b}
+ .land path:hover{fill:#3a4562}
+ .land path.v-gemeinsam,.maptile .land path.v-gemeinsam{fill:#7d8fe0}
+ .land path.v-sarah{fill:#6f8f78}
+ .labels text{fill:#e8ebf5;stroke:#171c2b}
+ .pin circle{stroke:#171c2b}
+ .stats div{background:var(--chip)}
+ .votes button[aria-pressed="true"][data-vote$=":herz"]{background:#4a1f33;border-color:#4a1f33;color:#f6c6da}
+ .install{box-shadow:0 18px 50px rgba(0,0,0,.5)}
+}
 .plan .pimg{position:relative;height:150px;background:linear-gradient(160deg,#8fae96,#34449a 70%,#2b3a8c)}
 .plan .pimg canvas{position:absolute;inset:0;width:100%;height:100%}
 .plan .pk{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);color:var(--deep);font:700 10.5px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-radius:7px}
@@ -486,6 +524,7 @@ body{overflow-x:hidden}
         <div style="display:grid;gap:10px">
           <label for="schlossIn">Dein Schlüssel</label>
           <input id="schlossIn" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="wort-wort-wort-wort-1234" aria-describedby="schlossMsg">
+          <button id="schlossPaste" type="button" hidden>Aus der Nachricht einfügen</button>
           <button id="schlossBtn" type="submit">Öffnen</button>
         </div>
       </form>
@@ -528,7 +567,7 @@ body{overflow-x:hidden}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="weltkarte.js?v=3"></script>
-<script src="schloss.js?v=5"></script>
+<script src="schloss.js?v=6"></script>
 <script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body>
 </html>
