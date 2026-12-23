@@ -29,7 +29,7 @@ const ZUK=(window.ZUKUNFT||[]).filter(visible);
 const PL=(window.PLAENE||{vorschlaege:[]});
 const PLAENE=PL.vorschlaege.filter(visible);
 /* Alte Neonfarben aus den Daten werden auf die ruhige Palette abgebildet. */
-const FARBE={"#002fa7":"#1f4d3a","#e4ff1a":"#b8894a","#00c2b8":"#5b7f4e","#ff2d87":"#c46d43","#ff7a1a":"#b8894a","#b6ff3b":"#8fae96","#00e5d4":"#8fae96"};
+const FARBE={"#002fa7":"#2b3a8c","#e4ff1a":"#7d5ba6","#00c2b8":"#4f7a5c","#ff2d87":"#b0346a","#ff7a1a":"#7d5ba6","#b6ff3b":"#8fae96","#00e5d4":"#8fae96"};
 const farbe=c=>FARBE[(c||"").toLowerCase()]||c||"#5b7f4e";
 const jById=Object.fromEntries(J.map(c=>[c.id,c]));
 
@@ -48,7 +48,7 @@ const mapsDir=(q,mode)=>"https://www.google.com/maps/dir/?api=1&destination="+en
 const mapsSearch=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
 function waLink(text){return "https://wa.me/"+(W.whatsapp||"")+"?text="+encodeURIComponent(text);}
 
-/* ---------- Generative Kunst (Salbei & Tanne, ruhig) ---------- */
+/* ---------- Generative Kunst (Majorelle & Salbei, ruhig) ---------- */
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function sizeCanvas(c){const r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr));const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return{x,w:r.width,h:r.height};}
 function gables(x,w,h,base,col,r){
@@ -69,8 +69,8 @@ function gull(x,cx,cy,s){ // kleine Möwe als geschwungenes „m“
 function compose(c,seed,{sky=true,skyline=true,gulls=false}={}){
   if(!c||!c.getBoundingClientRect().width) return;
   const {x,w,h}=sizeCanvas(c), r=rng(seed);
-  const NEON=["#8fae96","#cfe3d3","#e9dcb8","#5b7f4e","#c46d43","#ffffff"];
-  const g=x.createLinearGradient(0,0,w*.4,h); g.addColorStop(0,"#2c6248"); g.addColorStop(1,"#173a2b");
+  const NEON=["#8fae96","#dfe3f8","#e9dcb8","#7d8fe0","#b0346a","#ffffff"];
+  const g=x.createLinearGradient(0,0,w*.4,h); g.addColorStop(0,c.dataset.gruen?"#3f6b52":"#34449a"); g.addColorStop(1,c.dataset.gruen?"#1f4d3a":"#1c2766");
   x.fillStyle=g; x.fillRect(0,0,w,h);
   const n=(sky?7:9)+Math.floor(r()*5);
   for(let i=0;i<n;i++){
@@ -84,7 +84,7 @@ function compose(c,seed,{sky=true,skyline=true,gulls=false}={}){
   x.globalAlpha=1; x.shadowBlur=0;
   x.strokeStyle="rgba(255,255,255,.16)"; x.lineWidth=1;
   for(let i=0;i<3;i++){const y=h*(.15+r()*.6);x.beginPath();x.moveTo(0,y);x.lineTo(w,y+(r()-.5)*40);x.stroke();}
-  if(skyline) gables(x,w,h,sky?34:h*.12,"rgba(12,32,23,.55)",r);
+  if(skyline) gables(x,w,h,sky?34:h*.12,"rgba(14,20,60,.5)",r);
   if(gulls){x.strokeStyle="rgba(255,255,255,.92)";x.lineWidth=2.2;x.lineCap="round";const m=3+Math.floor(r()*2);for(let i=0;i<m;i++)gull(x,w*(.55+r()*.4),h*(.12+r()*.35),7+r()*9);}
 
 }
@@ -125,7 +125,7 @@ const doorDate=d=>d.date||`${A.year}-12-${String(d.n).padStart(2,"0")}`;
 const canOpen=d=>allDoors||isoToday()>=doorDate(d);
 const adventStart=()=>doorDate(A.doors[0]);
 const adventActive=()=>{const t=isoToday(); return t>=adventStart()&&t<=`${A.year}-12-26`;};
-const doorColors=["#c46d43","#e9dcb8","#8fae96","#b8894a","#cfe3d3"];
+const doorColors=["#b0346a","#e9dcb8","#8fae96","#7d5ba6","#dfe3f8"];
 const ORDER=[0,17,5,12,1,22,9,14,3,20,7,24,11,2,19,6,15,10,23,4,13,8,18,21,16];
 const SIZE={0:"wide",24:"big",14:"tall",6:"tall",17:"wide"};
 function todayDoorCard(){
@@ -422,7 +422,7 @@ function renderPlaene(el){
 function planCard(p,i){
   const v=store.vote[p.id];
   const facts=(p.fakten||[]).map(([a,b])=>`<span><b>${esc(a)}</b> ${esc(b)}</span>`).join("");
-  return `<article class="plan ${v?"v-"+v:""}" id="p-${p.id}"><div class="pimg">${p.bild?`<img src="${PIX}" ${mAttr("src",p.bild)} alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<canvas data-art="${3000+i*37}" aria-hidden="true"></canvas>`}<span class="pk">${esc(PKAT[p.kat]||p.kat)}${p.dauer?" · "+esc(p.dauer):""}</span></div>
+  return `<article class="plan k-${p.kat} ${v?"v-"+v:""}" id="p-${p.id}"><div class="pimg">${p.bild?`<img src="${PIX}" ${mAttr("src",p.bild)} alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<canvas data-art="${3000+i*37}" ${p.kat==="gravel"?"data-gruen=\"1\"":""} aria-hidden="true"></canvas>`}<span class="pk">${esc(PKAT[p.kat]||p.kat)}${p.dauer?" · "+esc(p.dauer):""}</span></div>
     <div class="pb"><h3>${esc(p.titel)}</h3><div class="po">${esc(p.ort)}${p.wann?" · "+esc(p.wann):""}</div>
     ${facts?`<div class="facts">${facts}</div>`:""}
     <p>${esc(p.text)}</p>
@@ -600,7 +600,7 @@ function paintGift(){
   const c=$("#giftArt"); if(!c||!c.offsetParent) return;
   if(giftSeed==null) giftSeed=+isoToday().replace(/-/g,"")+7;
   compose(c,giftSeed,{sky:false,skyline:false});
-  const titles=["Komposition in Tannengrün","Salbei am Morgen","Möwe, Nr. "+(giftSeed%97),"Wald nach dem Regen","Dünen bei Katwijk, sehr frei","Stille Wasser"];
+  const titles=["Komposition in Majorelle","Salbei am Morgen","Möwe, Nr. "+(giftSeed%97),"Blaue Stunde","Studie nach Yves Klein, leise","Stille Wasser"];
   $("#artCap").textContent="„"+titles[giftSeed%titles.length]+"“ · für dich generiert am "+now().toLocaleDateString("de-DE",{day:"numeric",month:"long",timeZone:TZ});
 }
 
