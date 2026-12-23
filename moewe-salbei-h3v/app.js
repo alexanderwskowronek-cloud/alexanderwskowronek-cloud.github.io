@@ -29,7 +29,7 @@ const ZUK=(window.ZUKUNFT||[]).filter(visible);
 const PL=(window.PLAENE||{vorschlaege:[]});
 const PLAENE=PL.vorschlaege.filter(visible);
 /* Alte Neonfarben aus den Daten werden auf die ruhige Palette abgebildet. */
-const FARBE={"#002fa7":"#2b3a8c","#e4ff1a":"#7d5ba6","#00c2b8":"#4f7a5c","#ff2d87":"#b0346a","#ff7a1a":"#7d5ba6","#b6ff3b":"#8fae96","#00e5d4":"#8fae96"};
+const FARBE={"#002fa7":"#2d3ba8","#e4ff1a":"#b3a6d8","#00c2b8":"#d8697e","#ff2d87":"#e0457f","#ff7a1a":"#d8697e","#b6ff3b":"#b3a6d8","#00e5d4":"#b3a6d8"};
 const farbe=c=>FARBE[(c||"").toLowerCase()]||c||"#5b7f4e";
 const jById=Object.fromEntries(J.map(c=>[c.id,c]));
 
@@ -47,6 +47,32 @@ const ico={
 const mapsDir=(q,mode)=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(q)+"&travelmode="+(mode||"walking");
 const mapsSearch=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
 function waLink(text){return "https://wa.me/"+(W.whatsapp||"")+"?text="+encodeURIComponent(text);}
+/* Abgleich ohne Server: Sarahs Stand reist als Link in der WhatsApp-Nachricht mit (#von-sarah=…).
+   Öffnet Alexander den Link in seiner Möwe, zeigt sie genau Sarahs Karte, Herzen und Bewertungen. */
+const keys=o=>Object.keys(o||{}).filter(k=>o[k]);
+function syncCode(){
+  const d={v:1,t:Date.now(),m:keys(store.meine),w:keys(store.wunsch),o:store.vote||{},h:keys(store.herz).filter(k=>!k.startsWith("seen-")),a:store.wann||{}};
+  return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function syncURL(){return new URL("./",location.href).href+"#von-sarah="+syncCode();}
+function waSync(text){return waLink(text+"\n\nMein ganzer Stand für deine Möwe (antippen, dann siehst du alles wie ich):\n"+syncURL());}
+function syncImport(){
+  const m=location.hash.match(/von-sarah=([A-Za-z0-9_-]+)/); if(!m) return;
+  try{
+    const b=m[1].replace(/-/g,"+").replace(/_/g,"/"), d=JSON.parse(decodeURIComponent(escape(atob(b+"===".slice((b.length+3)%4)))));
+    if(d.v!==1) throw 0;
+    const set=a=>Object.fromEntries((a||[]).map(k=>[k,true]));
+    if(store.syncT&&d.t<store.syncT){toast("Dieser Stand ist älter als der, den du schon hast.");}
+    else{
+      store.meine=set(d.m); store.wunsch=set(d.w); store.vote=d.o||{}; store.wann=d.a||{};
+      const seen=Object.fromEntries(keys(store.herz).filter(k=>k.startsWith("seen-")).map(k=>[k,true]));
+      store.herz={...seen,...set(d.h)}; store.syncT=d.t; save(); miniCache=null;
+      setTimeout(()=>toast("Sarahs Stand vom "+new Date(d.t).toLocaleString("de-DE",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+" ist übernommen."),600);
+    }
+  }catch(e){setTimeout(()=>toast("Dieser Link ließ sich nicht lesen."),600);}
+  const rest=location.hash.replace(/#?&?von-sarah=[A-Za-z0-9_-]+/,"").replace(/^#&/,"#");
+  try{history.replaceState(null,"",location.pathname+location.search+(rest&&rest!=="#"?rest:""));}catch(e){}
+}
 
 /* ---------- Generative Kunst (Majorelle & Salbei, ruhig) ---------- */
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
@@ -69,8 +95,8 @@ function gull(x,cx,cy,s){ // kleine Möwe als geschwungenes „m“
 function compose(c,seed,{sky=true,skyline=true,gulls=false}={}){
   if(!c||!c.getBoundingClientRect().width) return;
   const {x,w,h}=sizeCanvas(c), r=rng(seed);
-  const NEON=["#8fae96","#dfe3f8","#e9dcb8","#7d8fe0","#b0346a","#ffffff"];
-  const g=x.createLinearGradient(0,0,w*.4,h); g.addColorStop(0,c.dataset.gruen?"#3f6b52":"#34449a"); g.addColorStop(1,c.dataset.gruen?"#1f4d3a":"#1c2766");
+  const NEON=["#b3a6d8","#f2b8cf","#ffffff","#9aa6ff","#e0457f","#d8697e"];
+  const g=x.createLinearGradient(0,0,w*.4,h); g.addColorStop(0,c.dataset.gruen?"#6b5bb0":"#3645b5"); g.addColorStop(1,c.dataset.gruen?"#2e2f33":"#1b246e");
   x.fillStyle=g; x.fillRect(0,0,w,h);
   const n=(sky?7:9)+Math.floor(r()*5);
   for(let i=0;i<n;i++){
@@ -125,7 +151,7 @@ const doorDate=d=>d.date||`${A.year}-12-${String(d.n).padStart(2,"0")}`;
 const canOpen=d=>allDoors||isoToday()>=doorDate(d);
 const adventStart=()=>doorDate(A.doors[0]);
 const adventActive=()=>{const t=isoToday(); return t>=adventStart()&&t<=`${A.year}-12-26`;};
-const doorColors=["#b0346a","#e9dcb8","#8fae96","#7d5ba6","#dfe3f8"];
+const doorColors=["#e0457f","#f2b8cf","#b3a6d8","#d8697e","#dfe3f8"];
 const ORDER=[0,17,5,12,1,22,9,14,3,20,7,24,11,2,19,6,15,10,23,4,13,8,18,21,16];
 const SIZE={0:"wide",24:"big",14:"tall",6:"tall",17:"wide"};
 function todayDoorCard(){
@@ -290,7 +316,7 @@ function drawPins(){
     return `<g class="pin p-${p.art}" data-pin="${PINS.indexOf(p)}" tabindex="0" role="button" aria-label="${esc(p.n)}">${ring}<circle class="dotc" cx="${p.x}" cy="${p.y}" r="${r}" style="stroke-width:${(world?1:1.6)*u}"/><circle class="hit" cx="${p.x}" cy="${p.y}" r="${Math.max(r*2.2,9*u)}"/></g>`;
   }).join("");
   const off={r:[9,4,"start"],l:[-9,4,"end"],t:[0,-10,"middle"],b:[0,17,"middle"]};
-  $("#wmLabels").innerHTML=near?pins.map(p=>{const [dx,dy,a]=off[p.lp||"r"];return `<text x="${p.x+dx*u}" y="${p.y+dy*u}" text-anchor="${a}" style="font-size:${12.5*u}px;stroke-width:${3.2*u}px">${esc(p.n)}</text>`;}).join(""):"";
+  $("#wmLabels").innerHTML=near?pins.filter(p=>p.art==="gemeinsam"||p.art==="zuhause").map(p=>{const [dx,dy,a]=off[p.lp||"r"];return `<text x="${p.x+dx*u}" y="${p.y+dy*u}" text-anchor="${a}" style="font-size:${12.5*u}px;stroke-width:${3.2*u}px">${esc(p.n)}</text>`;}).join(""):"";
 }
 function zoomTo(key,{instant=false}={}){
   const target=ZOOMS[key]; if(!target) return;
@@ -346,9 +372,9 @@ function meineText(){
 }
 function renderStats(){
   const el=$("#mapStats"); if(!el) return;
-  const together=new Set(PINS.filter(p=>p.art==="gemeinsam"&&p.land&&p.land!==homeLand).map(p=>p.land)).size;
+  const together=new Set(PINS.filter(p=>p.art==="gemeinsam"&&p.land).map(p=>p.land)).size;
   const war=new Set([...Object.keys(visitedLand),...Object.keys(store.meine||{})]).size;
-  el.innerHTML=`<div><b>${together}</b><span>Länder zusammen</span></div><div><b>${war}</b><span>Länder bereist</span></div><div><b>${Object.keys(store.wunsch||{}).length}</b><span>Wunschländer</span></div>`;
+  el.innerHTML=`<div><b>${together}</b><span>Länder zusammen</span></div><div><b>${war}</b><span>Länder bereist</span></div><div><b>${Object.keys(store.wunsch||{}).length}</b><span>Wunschländer markiert</span></div>`;
 }
 function pinsInView(){const [x,y,w,h]=ZOOMS[store.zoom]||ZOOMS.welt;return PINS.filter(p=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h);}
 function renderPlaceList(){
@@ -360,7 +386,7 @@ function renderPlaceList(){
   const heartable=CONT[cont];
   const meine=namen(store.meine), will=namen(store.wunsch);
   const meinTeil=(store.karteModus!=="sehen"||meine.length||will.length)?`<div class="plgroup"><h4><i class="dot p-sarah"></i>Hier war ich${meine.length?` (${meine.length})`:""}</h4><p>${meine.length?meine.map(esc).join(" · "):"Noch keins eingetragen. Wähle oben „Hier war ich“ und tippe auf ein Land."}</p></div>
-    <div class="plgroup"><h4><i class="dot p-wunsch"></i>Da will ich hin${will.length?` (${will.length})`:""}</h4><p>${will.length?will.map(esc).join(" · "):"Noch keins. Wähle oben „Da will ich hin“."}</p>${meine.length||will.length?`<a class="btn small primary" href="${waLink(meineText())}" target="_blank" rel="noopener">${ico.send}An Alexander schicken</a>`:""}</div>`:"";
+    <div class="plgroup"><h4><i class="dot p-wunsch"></i>Da will ich hin${will.length?` (${will.length})`:""}</h4><p>${will.length?will.map(esc).join(" · "):"Noch keins. Wähle oben „Da will ich hin“."}</p>${meine.length||will.length?`<a class="btn small primary" href="${waSync(meineText())}" target="_blank" rel="noopener">${ico.send}An Alexander schicken</a>`:""}</div>`:"";
   el.innerHTML=meinTeil+sec("Zusammen dort",g("gemeinsam"),"gemeinsam")+sec("Sarah war hier",g("sarah"),"sarah")+sec("Ideen und Vorschläge",[...g("wunsch"),...g("idee")].map(p=>p),"wunsch")+
     (pins.length?"":`<p class="note">Hier steckt noch keine Nadel. Vielleicht wird es Zeit?</p>`)+
     (heartable?`<button class="btn small heartbtn ${store.herz["k-"+cont]?"on":""}" type="button" data-herz="k-${cont}">${store.herz["k-"+cont]?ico.heartFill:ico.heart}${store.herz["k-"+cont]?`${CONT[cont]} steht auf meiner Liste`:`${CONT[cont]}: Da will ich hin`}</button>`:"");
@@ -387,7 +413,12 @@ function mapHTML(){
       <div class="filters scroller" id="zoomChips">${zk.map(k=>`<button class="fchip" type="button" data-zoom="${k}" aria-pressed="${store.zoom===k}">${ZLABEL[k]}</button>`).join("")}</div>
       <div class="legend"><span><i class="dot p-gemeinsam"></i>Zusammen</span><span><i class="dot p-sarah"></i>Du warst da</span><span><i class="dot p-wunsch"></i>Wunsch & Vorschläge</span><span><i class="dot p-zuhause"></i>Zuhause</span></div>
       <div class="stats" id="mapStats"></div>
-      <div id="placeList" class="placelist"></div></section>`;
+      <div id="placeList" class="placelist"></div></section>${wandkarteHTML()}`;
+}
+function wandkarteHTML(){
+  const w=(window.REISEN||{}).wandkarte; if(!w) return "";
+  return `<figure class="wandkarte"><img src="${PIX}" ${mAttr("src",w.src)} alt="${esc(w.alt||"Deine Weltkarte an der Wand")}" loading="lazy">
+    <figcaption><b>${esc(w.titel||"Deine Weltkarte zu Hause")}</b>${esc(w.text||"")}</figcaption></figure>`;
 }
 function renderReiseSeg(){
   const el=$("#reiseSegBody"); const s=store.reiseSeg;
@@ -407,7 +438,7 @@ function renderReiseSeg(){
   paintArts(el);
 }
 /* ---------- Unser 2027: Vorschläge zum Auswählen ---------- */
-const PKAT={gravel:"Gravel",stadt:"Städtereise",reise:"Reise",tag:"Tagesausflug",erlebnis:"Erlebnis"};
+const PKAT={gravel:"Rad & Gravel",stadt:"Städtereise",reise:"Reise",tag:"Tagesausflug",erlebnis:"Erlebnis"};
 function renderPlaene(el){
   const kats=["alle",...new Set(PLAENE.map(p=>p.kat))];
   if(!kats.includes(store.planKat)) store.planKat="alle";
@@ -437,7 +468,7 @@ function planLines(){
 }
 function planShare(){
   const l=planLines();
-  return `<div class="share"><h4>Deine Auswahl für 2027</h4>${l.length?`<p>${l.map(esc).join("<br>")}</p><a class="btn primary" href="${waLink("Hallo Honey, das ist meine Auswahl für 2027 aus der Möwe:\n\n"+l.join("\n"))}" target="_blank" rel="noopener">${ico.send}An Alexander schicken</a>`:`<p class="note">Noch nichts ausgewählt. Bewerte die Vorschläge oben, dann kannst du mir deine Auswahl schicken.</p>`}</div>`;
+  return `<div class="share"><h4>Deine Auswahl für 2027</h4>${l.length?`<p>${l.map(esc).join("<br>")}</p><a class="btn primary" href="${waSync("Hallo Honey, das ist meine Auswahl für 2027 aus der Möwe:\n\n"+l.join("\n"))}" target="_blank" rel="noopener">${ico.send}An Alexander schicken</a>`:`<p class="note">Noch nichts ausgewählt. Bewerte die Vorschläge oben, dann kannst du mir deine Auswahl schicken.</p>`}</div>`;
 }
 function tripCard(t){
   return `<button class="trip" type="button" data-reise="${t.id}" style="--tc:${farbe(t.farbe)}"><img src="${PIX}" ${mAttr("src",t.cover)} alt=""><span class="tin"><span class="tz">${esc(t.zeit)}</span><span class="th">${esc(t.titel)}</span><span class="to">${esc(t.orte)}</span></span></button>`;
@@ -468,7 +499,7 @@ function wishText(){
 }
 function shareBox(){
   const lines=wishText();
-  return `<div class="share"><h4>Deine Wunschliste</h4>${lines.length?`<p>${lines.map(esc).join("<br>")}</p><a class="btn primary" href="${waLink("Hallo Honey, das sind meine Reisewünsche aus der Möwe-App:\n"+lines.join("\n"))}" target="_blank" rel="noopener">${ico.send}An Alex schicken</a>`:`<p class="note">Noch leer. Tippe auf ein Herz, dann kannst du mir deine Wünsche schicken.</p>`}</div>`;
+  return `<div class="share"><h4>Deine Wunschliste</h4>${lines.length?`<p>${lines.map(esc).join("<br>")}</p><a class="btn primary" href="${waSync("Hallo Honey, das sind meine Reisewünsche aus der Möwe-App:\n"+lines.join("\n"))}" target="_blank" rel="noopener">${ico.send}An Alex schicken</a>`:`<p class="note">Noch leer. Tippe auf ein Herz, dann kannst du mir deine Wünsche schicken.</p>`}</div>`;
 }
 function allTips(){
   const list=[...(TRIP?TRIP.tips:[])];
@@ -550,7 +581,7 @@ function renderWir(){
     const i=((store.montag??Math.floor(rng(+isoToday().replace(/-/g,""))()*M.length))%M.length+M.length)%M.length, m=M[i];
     const t=now(), dow=t.getDay(), bis=(8-dow)%7||7;
     el.innerHTML=`<p class="sub" style="margin-top:6px">Du hast montags frei, ich bin montags zu Hause. Hier ist eine Idee für den nächsten Montag${dow===1?" (heute!)":` in ${bis} Tag${bis>1?"en":""}`}.</p>
-      <div class="today" style="margin-top:12px"><canvas data-art="${700+i}" aria-hidden="true"></canvas><div class="in"><div class="lbl">Montagsmöwe · ${i+1} von ${M.length}</div><h3>${esc(m.t)}</h3><p>${esc(m.d)}</p>
+      <div class="today" style="margin-top:12px"><canvas data-art="${700+i}" aria-hidden="true"></canvas><div class="in"><div class="lbl">Montagsmöwe · Idee ${i+1} von ${M.length}</div><h3>${esc(m.t)}</h3><p>${esc(m.d)}</p>
       <div class="actions"><a class="btn primary" href="${waLink("Honey, Montagsmöwe: "+m.t+"? 🕊")}" target="_blank" rel="noopener">${ico.send}Das machen wir</a><button class="btn ghostlight" type="button" id="nextMontag">Andere Idee</button></div></div></div>
       <div class="tips" style="margin-top:6px">${M.map((x,k)=>`<div class="tipc" style="${k===i?"box-shadow:0 0 0 2px var(--salbei),var(--shadow)":""}"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p></div>`).join("")}</div>`;
   } else if(s==="saetze"){
@@ -681,6 +712,7 @@ function installHinweis(){
 }
 
 /* ---------- Start ---------- */
+syncImport();
 paintHero();
 show("heute");
 setTimeout(installHinweis,1800);
