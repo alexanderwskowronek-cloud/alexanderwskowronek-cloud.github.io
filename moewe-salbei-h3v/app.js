@@ -370,7 +370,7 @@ function renderPlaceList(){
 function segFokus(id){const sg=$("#"+id), b=sg&&sg.querySelector('[aria-selected="true"]'); if(b) sg.scrollLeft=b.offsetLeft-(sg.clientWidth-b.offsetWidth)/2;}
 function segHTML(id,opts,cur){return `<div class="seg" role="tablist" id="${id}">${opts.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===cur}" data-${id}="${k}">${l}</button>`).join("")}</div>`;}
 const MODUS={sehen:"Tippe auf einen Kontinent oder eine Nadel.",war:"Tippe auf jedes Land, in dem du schon warst. Für kleine Länder erst einen Kontinent wählen.",will:"Tippe auf die Länder, in die du mit mir willst."};
-function reiseSegs(){const s=[]; if(PLAENE.length) s.push(["plaene",PL.kurz||"2027"]); s.push(["karte","Weltkarte"],["erlebt","Erlebt"],["naechstes","Ideen"],["tipps","Tipps"]); return s;}
+function reiseSegs(){const s=[]; if(PLAENE.length) s.push(["plaene",PL.kurz||"2027"]); s.push(["karte","Weltkarte"],["erlebt","Erlebt"],["naechstes","Um die Ecke"],["tipps","Tipps"]); return s;}
 function renderReisen(){
   const segs=reiseSegs();
   if(!segs.some(s=>s[0]===store.reiseSeg)) store.reiseSeg=segs[0][0];
@@ -398,7 +398,7 @@ function renderReiseSeg(){
       <h2>Ausflüge</h2><div class="trips small">${R.ausfluege.map(tripCard).join("")}</div>`;
   } else if(s==="naechstes"){
     el.innerHTML=`${ZUK.map(futureCard).join("")}
-      <h2>${ZUK.length?"Und dazu":"Ideen für die nächsten Ausflüge"}</h2><p class="sub">Markiere mit einem Herz, worauf du Lust hast. Ich sehe es, sobald du es mir schickst.</p>
+      <h2>${ZUK.length?"Und dazu":"Ausflüge um die Ecke"}</h2><p class="sub">Kleine Ausflüge für zwischendurch. Markiere mit einem Herz, worauf du Lust hast, und schick mir deine Liste.</p>
       <div class="ideas">${R.ideen.map(ideaCard).join("")}</div>
       ${shareBox()}`;
   } else {
@@ -481,7 +481,7 @@ function renderTips(el){
   const cats=["Alle",...new Set(list.filter(t=>t.city===store.city).map(t=>t.cat))];
   if(!cats.includes(store.cat)) store.cat="Alle";
   const shown=list.filter(t=>t.city===store.city&&(store.cat==="Alle"||t.cat===store.cat));
-  el.innerHTML=`<p class="sub" style="margin-top:6px">Kunst, Essen, Süßes, Bars und Läden. Alles mit Route ab deinem Standort.</p>
+  el.innerHTML=`<p class="sub" style="margin-top:6px">Unsere Lieblingsorte in Gent und Brügge, fürs nächste Mal: Kunst, Essen, Süßes, Bars und Läden. Jeder Ort mit Route ab deinem Standort.</p>
     <div class="filters">${cities.map(c=>`<button class="fchip" type="button" aria-pressed="${store.city===c}" data-city="${esc(c)}">${esc(c)}</button>`).join("")}</div>
     <div class="filters scroller">${cats.map(c=>`<button class="fchip small" type="button" aria-pressed="${store.cat===c}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
     <div class="tips">${shown.map(t=>`<div class="tipc"><div class="top"><h4>${esc(t.name)}</h4><span class="cat">${esc(t.cat)}</span></div><p>${esc(t.text)}</p>
