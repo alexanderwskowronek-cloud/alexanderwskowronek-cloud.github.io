@@ -12,7 +12,8 @@ const TZ="Europe/Berlin";
 const LS_KEY="moewe-advent.v1"; // alter Schlüssel bleibt, damit geöffnete Türchen erhalten bleiben
 let store={wunsch:{},vote:{},karteModus:"sehen",opened:{},view:"heute",reiseSeg:"plaene",wirSeg:"gutscheine",brief:null,city:null,cat:"Alle",herz:{},wann:{},eingeloest:{},liste:{},moment:0,zoom:"welt",meine:{},karteEdit:false};
 try{const raw=localStorage.getItem(LS_KEY); if(raw) store=Object.assign(store,JSON.parse(raw));}catch(e){}
-const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(store));}catch(e){}};
+let liveHook=null;
+const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(store));}catch(e){} if(liveHook) liveHook();};
 
 /* Vorschau für Alexander: #datum=2026-12-10 simuliert ein Datum, #alle-tuerchen öffnet alle Türchen. */
 const hashDate=(location.hash.match(/datum=(\d{4}-\d{2}-\d{2})/)||[])[1];
@@ -73,6 +74,61 @@ function syncImport(){
   const rest=location.hash.replace(/#?&?von-sarah=[A-Za-z0-9_-]+/,"").replace(/^#&/,"#");
   try{history.replaceState(null,"",location.pathname+location.search+(rest&&rest!=="#"?rest:""));}catch(e){}
 }
+
+/* Live-Abgleich (wenn window.SYNC.url gesetzt ist): ein gemeinsamer Stand für Sarah und Alexander,
+   im Browser mit AES-GCM verschlüsselt; der Server sieht nur unlesbare Bytes. Zusammenführung drei-wege pro Eintrag,
+   damit gleichzeitige Änderungen auf zwei Handys sich nicht gegenseitig überschreiben. */
+const LIVE=(()=>{
+  const C=window.SYNC||{}, aus={an:false,jetzt(){}};
+  if(!C.url||!C.id||!C.k||!window.crypto||!crypto.subtle) return aus;
+  // Erst ab dem echten 24.12. (nicht mit #datum simuliert), damit Testklicks aus der Vorschau nie bei Sarah landen
+  let test=false, vorschauGeraet=false; try{test=!!localStorage.getItem("moewe-sync-test"); vorschauGeraet=localStorage.getItem("moewe-vorschau")==="1";}catch(e){}
+  if(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin"}).format(new Date())<"2026-12-24"&&!test) return aus;
+  const F=["meine","wunsch","vote","wann","herz","eingeloest","liste"];
+  const stand=()=>{const o={}; F.forEach(f=>{o[f]={}; Object.entries(store[f]||{}).forEach(([k,v])=>{if(v!=null&&v!==false&&!(f==="herz"&&k.startsWith("seen-"))) o[f][k]=v;});}); return o;};
+  const gleich=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const ordne=o=>{const r={}; F.forEach(f=>{r[f]={}; Object.keys((o&&o[f])||{}).sort().forEach(k=>r[f][k]=o[f][k]);}); return r;};
+  function merge(basis,lokal,fern){const r={}; F.forEach(f=>{const b=(basis&&basis[f])||{},l=lokal[f]||{},e=fern[f]||{}; r[f]={};
+    new Set([...Object.keys(l),...Object.keys(e),...Object.keys(b)]).forEach(k=>{const lv=l[k],ev=e[k],bv=b[k];
+      const v=JSON.stringify(lv)!==JSON.stringify(bv)?lv:ev; if(v!==undefined) r[f][k]=v;});}); return ordne(r);}
+  const url=C.url.replace(/\/$/,"")+"/v1/"+C.id;
+  let schluessel; const key=()=>schluessel||(schluessel=crypto.subtle.importKey("raw",Uint8Array.from(atob(C.k),c=>c.charCodeAt(0)),"AES-GCM",false,["encrypt","decrypt"]));
+  async function hole(){const r=await fetch(url,{cache:"no-store"}); if(r.status===404) return null; if(!r.ok) throw new Error("sync:"+r.status);
+    const u=new Uint8Array(await r.arrayBuffer()); const t=await crypto.subtle.decrypt({name:"AES-GCM",iv:u.subarray(0,12)},await key(),u.subarray(12));
+    return JSON.parse(new TextDecoder().decode(t));}
+  async function sende(d){const iv=crypto.getRandomValues(new Uint8Array(12));
+    const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await key(),new TextEncoder().encode(JSON.stringify(d))));
+    const b=new Uint8Array(12+c.length); b.set(iv); b.set(c,12);
+    const r=await fetch(url,{method:"PUT",body:b,headers:{"Content-Type":"application/octet-stream"}}); if(!r.ok) throw new Error("sync:"+r.status);}
+  function uebernimm(s){const seen=Object.fromEntries(keys(store.herz).filter(k=>k.startsWith("seen-")).map(k=>[k,true]));
+    F.forEach(f=>store[f]=Object.assign({},s[f]||{})); store.herz={...seen,...store.herz}; miniCache=null; zuletzt=JSON.stringify(stand());}
+  function neuZeichnen(){const y=window.scrollY; if($("#sheet")&&!$("#sheet").hidden) return; show(store.view||"heute",{keepScroll:true}); window.scrollTo({top:y});}
+  let laeuft=null, nochmal=false, erstes=true;
+  async function abgleich(){
+    if(laeuft){nochmal=true; return laeuft;}
+    laeuft=(async()=>{try{
+      const basis=store.syncBasis?ordne(store.syncBasis):null, lokal=ordne(stand());
+      const fern=await hole(); const f=fern&&fern.v===2?ordne(fern.s):null;
+      let ziel;
+      if(!basis&&vorschauGeraet) ziel=f||ordne({}); /* Alexanders Vorschau-Handy: Testklicks verwerfen, gemeinsamer Stand gilt */
+      else if(!f) ziel=lokal;
+      else if(!basis) ziel=merge({},lokal,f); /* erster Abgleich auf diesem Gerät: Fernstand plus alles Lokale */
+      else ziel=merge(basis,lokal,f);
+      if(!gleich(ziel,lokal)){uebernimm(ziel); save(); if(!erstes) {neuZeichnen(); toast("Eure Möwe ist auf dem neuesten Stand.");} else neuZeichnen();}
+      if(!f||!gleich(ziel,f)) await sende({v:2,t:Date.now(),s:ziel});
+      store.syncBasis=ziel; store.syncT=Date.now(); save(); erstes=false;
+    }catch(e){/* offline oder Server weg: lokal geht alles weiter, nächster Versuch später */}
+    finally{laeuft=null; if(nochmal){nochmal=false; setTimeout(abgleich,300);}}})();
+    return laeuft;
+  }
+  let zuletzt=JSON.stringify(stand()), tm;
+  function geaendert(){const j=JSON.stringify(stand()); if(j===zuletzt) return; zuletzt=j; clearTimeout(tm); tm=setTimeout(abgleich,1200);}
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden) abgleich();});
+  window.addEventListener("online",abgleich);
+  setInterval(()=>{if(!document.hidden) abgleich();},30000);
+  liveHook=geaendert;
+  return {an:true,geaendert,jetzt:abgleich};
+})();
 
 /* ---------- Generative Kunst (Majorelle & Salbei, ruhig) ---------- */
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
@@ -715,6 +771,7 @@ function installHinweis(){
 syncImport();
 paintHero();
 show("heute");
+LIVE.jetzt();
 setTimeout(installHinweis,1800);
 let rz; window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{paintHero(); if(mapEl&&mapEl.isConnected)drawPins(); if(store.view==="brief")paintGift();},150);});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store.view==="heute"){setHero("heute");}});

@@ -1,0 +1,12 @@
+name = "moewe-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://larkminds.com"
+
+# Vor dem ersten Deploy: npx wrangler kv namespace create MOEWE  -> die ausgegebene id hier eintragen
+[[kv_namespaces]]
+binding = "MOEWE"
+id = "KV_NAMESPACE_ID"
