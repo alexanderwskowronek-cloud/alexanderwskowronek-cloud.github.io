@@ -1,7 +1,7 @@
 {
-  "name": "Kegler – Kegelclub-Kasse",
+  "name": "Kegler",
   "short_name": "Kegler",
-  "description": "Strafen, Beiträge und Spiele mit Betrag am Kegelabend erfassen. Daten bleiben auf dem Gerät.",
+  "description": "Kegelspiele Wurf für Wurf, Abend planen, Könige küren, Clubkasse führen. Daten bleiben auf dem Gerät.",
   "lang": "de",
   "id": "./",
   "start_url": "./",

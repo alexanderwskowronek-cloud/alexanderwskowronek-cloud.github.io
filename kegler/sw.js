@@ -1,26 +1,36 @@
-/* Kegler – Service Worker: alles vorab cachen, offline aus dem Cache starten. */
-var CACHE = 'kegler-v6';
-var FILES = ['./', 'index.html', 'styles.css', 'kern.js', 'app.js', 'manifest.webmanifest',
+/* Kegler – Service Worker. Jede Fassung liegt vollständig in ihrem eigenen Cache und wird nur im Ganzen getauscht.
+   Neue Fassung: CACHE hochzählen und geänderte Dateien in einen neuen Ordner legen (v10/ → v11/), dann mischt sich nie alt und neu. */
+var PRAEFIX = 'kegler-', CACHE = PRAEFIX + 'v7';
+var FILES = ['./', 'index.html', 'manifest.webmanifest',
+  'v10/styles.css', 'v10/kern.js', 'v10/spiele.js', 'v10/daten.js', 'v10/speicher.js', 'v10/grafik.js', 'v10/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon-64.png'];
+var ADRESSEN = FILES.map(function (f) { return new URL(f, self.location.href).href; });
+
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  // Am Browser-Cache vorbei laden. Fehlt eine Datei, scheitert die Installation und die alte Fassung läuft weiter.
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
+  // Nur eigene alte Caches löschen: Auf derselben Domain liegen auch andere Apps.
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
-});
-self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
-  // Sofort aus dem Cache antworten, im Hintergrund aktualisieren (neue Version beim nächsten Start).
-  e.respondWith(caches.open(CACHE).then(function (c) {
-    return c.match(e.request, { ignoreSearch: true }).then(function (hit) {
-      var net = fetch(e.request).then(function (res) {
-        if (res && res.ok) c.put(e.request, res.clone());
-        return res;
-      }).catch(function () { return hit || (e.request.mode === 'navigate' ? c.match('index.html') : undefined); });
-      if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
-      return net;
+    var alt = keys.filter(function (k) { return k.indexOf(PRAEFIX) === 0 && k !== CACHE; });
+    return Promise.all(alt.map(function (k) { return caches.delete(k); })).then(function () { return self.clients.claim(); }).then(function () {
+      // Fassungen vor 1.0 (kegler-v1 bis v6) kennen den neuen Stand nicht und könnten ihn überschreiben.
+      // Darum lädt eine noch offene alte Seite sofort neu. Sie speichert nach jedem Tippen, es geht nichts verloren.
+      if (!alt.some(function (k) { return /^kegler-v[1-6]$/.test(k); })) return;
+      return self.clients.matchAll({ type: 'window' }).then(function (l) {
+        // Nur anstoßen, nicht abwarten: Die Seite wartet beim Laden auf das Ende von „activate“, beides zusammen hinge fest.
+        l.forEach(function (c) { if (c.navigate) c.navigate(c.url).catch(function () {}); });
+      });
     });
   }));
+});
+self.addEventListener('fetch', function (e) {
+  if (e.request.method !== 'GET') return;
+  var u = new URL(e.request.url); u.search = ''; u.hash = '';
+  var ziel = e.request.mode === 'navigate' && u.href.indexOf(self.registration.scope) === 0 ? new URL('./', self.location.href).href : u.href;
+  if (ADRESSEN.indexOf(ziel) < 0) return;   // gehört nicht zu dieser Fassung: Browser macht das selbst
+  e.respondWith(caches.open(CACHE).then(function (c) { return c.match(ziel); }).then(function (r) { return r || fetch(e.request); }));
 });
