@@ -1,8 +1,8 @@
 /* Kegler – Service Worker. Jede Fassung liegt vollständig in ihrem eigenen Cache und wird nur im Ganzen getauscht.
-   Neue Fassung: CACHE hochzählen und geänderte Dateien in einen neuen Ordner legen (v10/ → v11/), dann mischt sich nie alt und neu. */
-var PRAEFIX = 'kegler-', CACHE = PRAEFIX + 'v7';
+   Neue Fassung: CACHE hochzählen und geänderte Dateien in einen neuen Ordner legen (v11/ → v12/), dann mischt sich nie alt und neu. */
+var PRAEFIX = 'kegler-', CACHE = PRAEFIX + 'v8';
 var FILES = ['./', 'index.html', 'manifest.webmanifest',
-  'v10/styles.css', 'v10/kern.js', 'v10/spiele.js', 'v10/daten.js', 'v10/speicher.js', 'v10/grafik.js', 'v10/app.js',
+  'v11/styles.css', 'v11/kern.js', 'v11/spiele.js', 'v11/daten.js', 'v11/speicher.js', 'v11/grafik.js', 'v11/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon-64.png'];
 var ADRESSEN = FILES.map(function (f) { return new URL(f, self.location.href).href; });
 

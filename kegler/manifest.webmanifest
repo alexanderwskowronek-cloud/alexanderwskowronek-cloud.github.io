@@ -1,7 +1,7 @@
 {
   "name": "Kegler",
   "short_name": "Kegler",
-  "description": "Kegelspiele Wurf für Wurf, Abend planen, Könige küren, Clubkasse führen. Daten bleiben auf dem Gerät.",
+  "description": "Kegelspiele Wurf für Wurf, Abend planen, Könige küren, Clubkasse führen. Kegler speichert alle Daten auf dem Gerät.",
   "lang": "de",
   "id": "./",
   "start_url": "./",
