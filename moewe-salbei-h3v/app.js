@@ -43,6 +43,7 @@ const ico={
   heartFill:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg>',
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>',
   send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l16-8-6 16-3-6z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg>'
 };
 const mapsDir=(q,mode)=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(q)+"&travelmode="+(mode||"walking");
@@ -247,7 +248,7 @@ function openDoor(n){
 
 /* ---------- Sheet ---------- */
 function openSheet(html){$("#sheetBody").innerHTML=html; $("#sheet").hidden=false; document.body.style.overflow="hidden"; paintArts($("#sheet")); $("#sheetClose").focus({preventScroll:true});}
-function closeSheet(){$("#sheet").hidden=true; document.body.style.overflow=""; $$("#sheet video").forEach(v=>v.pause());}
+function closeSheet(){$("#sheet").hidden=true; document.body.style.overflow=""; $$("#sheet video").forEach(v=>v.pause()); if(typeof llNachSchliessen==="function") llNachSchliessen();}
 
 /* ---------- Hero ---------- */
 function greeting(){
@@ -371,6 +372,8 @@ function drawPins(){
     const ring=!world&&(p.art==="wunsch"||p.art==="idee")?`<circle class="ring" cx="${p.x}" cy="${p.y}" r="${r*1.9}" style="stroke-width:${1.6*u}"/>`:"";
     return `<g class="pin p-${p.art}" data-pin="${PINS.indexOf(p)}" tabindex="0" role="button" aria-label="${esc(p.n)}">${ring}<circle class="dotc" cx="${p.x}" cy="${p.y}" r="${r}" style="stroke-width:${(world?1:1.6)*u}"/><circle class="hit" cx="${p.x}" cy="${p.y}" r="${Math.max(r*2.2,9*u)}"/></g>`;
   }).join("");
+  $("#wmPins").insertAdjacentHTML("afterbegin",LAENDER.filter(l=>l.klein&&landArt(l.i)).map(l=>{const a=landArt(l.i),[x,y]=l.klein,r=(world?1.9:3)*u;
+    return `<circle class="klein k-${a}" cx="${x}" cy="${y}" r="${r}" style="stroke-width:${1.2*u}"><title>${esc(l.n)}</title></circle>`;}).join(""));
   const off={r:[9,4,"start"],l:[-9,4,"end"],t:[0,-10,"middle"],b:[0,17,"middle"]};
   $("#wmLabels").innerHTML=near?pins.filter(p=>p.art==="gemeinsam"||p.art==="zuhause").map(p=>{const [dx,dy,a]=off[p.lp||"r"];return `<text x="${p.x+dx*u}" y="${p.y+dy*u}" text-anchor="${a}" style="font-size:${12.5*u}px;stroke-width:${3.2*u}px">${esc(p.n)}</text>`;}).join(""):"";
 }
@@ -418,6 +421,62 @@ function toggleLand(path,iso){
   toast(store[key][iso]?(will?`${n}: Da will ich hin`:`${n} eingetragen`):`${n} wieder entfernt`);
   miniCache=null; renderPlaceList(); renderStats();
 }
+/* Länderliste zum Abhaken: alle Länder der Karte plus kleine Inselstaaten, die auf der Karte zu klein sind (dort als Punkt). */
+const KLEIN=[["SG","Singapur","as",103.82,1.35],["BH","Bahrain","as",50.56,26.07],["MV","Malediven","as",73.22,3.2],["HK","Hongkong","as",114.17,22.32],["MO","Macau","as",113.55,22.2],
+ ["SC","Seychellen","af",55.49,-4.68],["MU","Mauritius","af",57.55,-20.35],["KM","Komoren","af",43.87,-11.88],["CV","Kap Verde","af",-23.6,15.1],["ST","São Tomé und Príncipe","af",6.61,0.19],
+ ["BB","Barbados","na",-59.54,13.19],["GD","Grenada","na",-61.68,12.12],["LC","St. Lucia","na",-60.98,13.91],["VC","St. Vincent und die Grenadinen","na",-61.2,13.25],["AG","Antigua und Barbuda","na",-61.8,17.06],
+ ["KN","St. Kitts und Nevis","na",-62.78,17.36],["DM","Dominica","na",-61.37,15.41],
+ ["TO","Tonga","oc",-175.2,-21.18],["WS","Samoa","oc",-172.1,-13.76],["KI","Kiribati","oc",-157.36,1.87],["TV","Tuvalu","oc",179.2,-8.52],["NR","Nauru","oc",166.93,-0.52],["PW","Palau","oc",134.58,7.51],
+ ["MH","Marshallinseln","oc",171.18,7.13],["FM","Mikronesien","oc",158.16,6.92]];
+const OHNE=new Set(["TF","CY-N","SO-S","EH","AX","GG","JE","IM"]);
+const LL_NAME={SZ:"Eswatini (Swasiland)",GB:"Großbritannien",US:"USA",CD:"Kongo, Dem. Rep."};
+const LL_AUCH={GB:"england schottland wales nordirland vereinigtes konigreich uk london",US:"vereinigte staaten amerika usa new york",NL:"holland",AE:"dubai abu dhabi vae emirate",CZ:"tschechische republik",KR:"korea seoul",MM:"birma burma",CI:"elfenbeinkuste",VA:"vatikan rom",BY:"weissrussland",MK:"mazedonien",TL:"timor",TR:"turkei istanbul",CV:"kapverden",DO:"dom rep",FO:"faroer",CH:"schweiz"};
+KLEIN.forEach(([i,n])=>{landName[i]=n;});
+const LAENDER=[...WK.countries.filter(c=>c.c&&!OHNE.has(c.i)).map(c=>({i:c.i,n:LL_NAME[c.i]||c.n,c:c.c})),...KLEIN.map(([i,n,c,lon,lat])=>({i,n,c,klein:project(lon,lat)}))]
+  .sort((a,b)=>a.n.localeCompare(b.n,"de"));
+const KONT_REIHE=[["eu","Europa"],["as","Asien"],["af","Afrika"],["na","Nord- & Mittelamerika"],["sa","Südamerika"],["oc","Ozeanien"]];
+const normiere=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss");
+let llKont="alle", llGeaendert=false;
+function llStatus(i){if(i===homeLand) return "zuhause"; if(visitedLand[i]==="gemeinsam") return "zusammen"; if(visitedLand[i]) return "reise"; return "";}
+function llZeile(l){
+  const st=llStatus(l.i), war=!!(st||(store.meine||{})[l.i]), will=!!(store.wunsch||{})[l.i];
+  const tag={zuhause:"Zuhause",zusammen:"Mit mir",reise:"Schon drin"}[st]||"";
+  return `<li data-n="${esc(normiere(l.n+" "+(LL_AUCH[l.i]||"")))}"><span class="ll-n">${esc(l.n)}${tag?`<small>${tag}</small>`:""}</span>
+    <button type="button" class="ll-b ll-war" data-llwar="${l.i}" aria-pressed="${war}" ${st?"disabled":""} aria-label="${esc(l.n)}: Hier war ich">${ico.check}</button>
+    ${st==="zuhause"?`<span class="ll-b ll-leer"></span>`:`<button type="button" class="ll-b ll-will" data-llwill="${l.i}" aria-pressed="${will}" aria-label="${esc(l.n)}: Da will ich hin">${will?ico.heartFill:ico.heart}</button>`}</li>`;
+}
+function llZaehler(){
+  const war=new Set([...Object.keys(visitedLand),...keys(store.meine)]).size, will=keys(store.wunsch).length;
+  const el=$("#llCount"); if(el) el.innerHTML=`<b>${war}</b> Länder bereist · <b>${will}</b> auf der Wunschliste`;
+  KONT_REIHE.forEach(([k])=>{const h=$(`#ll-${k} .ll-zahl`); if(h){const ls=LAENDER.filter(l=>l.c===k); h.textContent=`${ls.filter(l=>llStatus(l.i)||(store.meine||{})[l.i]).length} von ${ls.length}`;}});
+}
+function oeffneLaenderliste(){
+  llKont="alle"; llGeaendert=false;
+  openSheet(`<h3 id="sheetTitle" class="sheet-h">Meine Länder</h3>
+    <p class="ll-intro">Hake einfach ab, wo du schon warst. Mit dem Herz markierst du, wo du mit mir hinwillst. Beides erscheint sofort auf deiner Weltkarte.</p>
+    <div class="ll-kopf"><input type="search" id="llSuche" placeholder="Land suchen, z. B. Island" autocomplete="off" enterkeyhint="search" aria-label="Land suchen">
+      <p class="ll-count" id="llCount" aria-live="polite"></p>
+      <div class="filters scroller" id="llKont" role="group" aria-label="Kontinent">${[["alle","Alle"],...KONT_REIHE].map(([k,l])=>`<button class="fchip" type="button" data-llkont="${k}" aria-pressed="${k==="alle"}">${k==="na"?"Nord- & Mittelam.":l}</button>`).join("")}</div>
+      <div class="ll-legende" aria-hidden="true"><span>${ico.check} war ich</span><span>${ico.heart} will ich hin</span></div></div>
+    <div id="llListe">${KONT_REIHE.map(([k,l])=>`<section class="ll-sec" id="ll-${k}" data-k="${k}"><h4>${l}<span class="ll-zahl"></span></h4><ul class="ll">${LAENDER.filter(x=>x.c===k).map(llZeile).join("")}</ul></section>`).join("")}
+      <p class="note ll-nix" id="llNix" hidden>Kein Land gefunden. Vielleicht anders geschrieben?</p></div>
+    <button class="btn primary ll-fertig" type="button" data-llfertig>Fertig, zur Karte</button>`);
+  llZaehler();
+}
+function llFilter(){
+  const q=normiere(($("#llSuche")||{}).value||"").trim(); let treffer=0;
+  $$("#llListe .ll-sec").forEach(sec=>{
+    const an=llKont==="alle"||sec.dataset.k===llKont; let n=0;
+    $$("li",sec).forEach(li=>{const ok=an&&(!q||li.dataset.n.includes(q)); li.hidden=!ok; if(ok)n++;});
+    sec.hidden=!n; treffer+=n;
+  });
+  $("#llNix").hidden=!!treffer;
+}
+function llNachSchliessen(){
+  if(!llGeaendert) return; llGeaendert=false; miniCache=null;
+  if(mapEl&&mapEl.isConnected){$$("#wmSvg path[data-i]").forEach(p=>{p.classList.remove("v-sarah","v-gemeinsam","v-wunsch"); const a=landArt(p.dataset.i); if(a)p.classList.add("v-"+a);}); drawPins(); renderPlaceList(); renderStats();}
+  else if(store.view==="heute") renderHeute();
+}
 const namen=o=>Object.keys(o||{}).map(i=>landName[i]||i).sort((a,b)=>a.localeCompare(b,"de"));
 function meineText(){
   const war=namen(store.meine), will=namen(store.wunsch);
@@ -441,8 +500,8 @@ function renderPlaceList(){
   const cont=store.zoom==="nah"?"eu":store.zoom;
   const heartable=CONT[cont];
   const meine=namen(store.meine), will=namen(store.wunsch);
-  const meinTeil=(store.karteModus!=="sehen"||meine.length||will.length)?`<div class="plgroup"><h4><i class="dot p-sarah"></i>Hier war ich${meine.length?` (${meine.length})`:""}</h4><p>${meine.length?meine.map(esc).join(" · "):"Noch keins eingetragen. Wähle oben „Hier war ich“ und tippe auf ein Land."}</p></div>
-    <div class="plgroup"><h4><i class="dot p-wunsch"></i>Da will ich hin${will.length?` (${will.length})`:""}</h4><p>${will.length?will.map(esc).join(" · "):"Noch keins. Wähle oben „Da will ich hin“."}</p>${meine.length||will.length?`<a class="btn small primary" href="${waSync(meineText())}" target="_blank" rel="noopener">${ico.send}An Alexander schicken</a>`:""}</div>`:"";
+  const meinTeil=(store.karteModus!=="sehen"||meine.length||will.length)?`<div class="plgroup"><h4><i class="dot p-sarah"></i>Hier war ich${meine.length?` (${meine.length})`:""}</h4><p>${meine.length?meine.map(esc).join(" · "):"Noch keins eingetragen. Am einfachsten über „Länder aus der Liste abhaken“."}</p></div>
+    <div class="plgroup"><h4><i class="dot p-wunsch"></i>Da will ich hin${will.length?` (${will.length})`:""}</h4><p>${will.length?will.map(esc).join(" · "):"Noch keins. In der Liste mit dem Herz markieren."}</p>${meine.length||will.length?`<a class="btn small primary" href="${waSync(meineText())}" target="_blank" rel="noopener">${ico.send}An Alexander schicken</a>`:""}</div>`:"";
   el.innerHTML=meinTeil+sec("Zusammen dort",g("gemeinsam"),"gemeinsam")+sec("Sarah war hier",g("sarah"),"sarah")+sec("Ideen und Vorschläge",[...g("wunsch"),...g("idee")].map(p=>p),"wunsch")+
     (pins.length?"":`<p class="note">Hier steckt noch keine Nadel. Vielleicht wird es Zeit?</p>`)+
     (heartable?`<button class="btn small heartbtn ${store.herz["k-"+cont]?"on":""}" type="button" data-herz="k-${cont}">${store.herz["k-"+cont]?ico.heartFill:ico.heart}${store.herz["k-"+cont]?`${CONT[cont]} steht auf meiner Liste`:`${CONT[cont]}: Da will ich hin`}</button>`:"");
@@ -464,10 +523,11 @@ function mapHTML(){
   const zk=["welt","eu","nah","na","sa","af","as","oc"], m=store.karteModus||"sehen";
   return `
     <section class="mapcard ${m!=="sehen"?"editing":""} ${m==="will"?"will":""}"><div class="maphead"><h2>Deine Welt</h2><p class="sub" id="mapSub">${MODUS[m]}</p>
+        <button class="btn primary ll-open" type="button" data-llopen>${ico.check} Länder aus der Liste abhaken</button>
         <div class="modes" role="group" aria-label="Kartenmodus">${[["sehen","Ansehen"],["war","Hier war ich"],["will","Da will ich hin"]].map(([k,l])=>`<button type="button" data-modus="${k}" aria-pressed="${m===k}">${l}</button>`).join("")}</div></div>
       <div class="worldmap" id="worldmap"></div>
       <div class="filters scroller" id="zoomChips">${zk.map(k=>`<button class="fchip" type="button" data-zoom="${k}" aria-pressed="${store.zoom===k}">${ZLABEL[k]}</button>`).join("")}</div>
-      <div class="legend"><span><i class="dot p-gemeinsam"></i>Zusammen</span><span><i class="dot p-sarah"></i>Du warst da</span><span><i class="dot p-wunsch"></i>Wunsch & Vorschläge</span><span><i class="dot p-zuhause"></i>Zuhause</span></div>
+      <div class="legend"><span><i class="dot p-gemeinsam"></i>Zusammen</span><span><i class="dot p-sarah"></i>Hier war ich</span><span><i class="dot p-wunsch"></i>Wunsch & Vorschläge</span><span><i class="dot p-zuhause"></i>Zuhause</span></div>
       <div class="stats" id="mapStats"></div>
       <div id="placeList" class="placelist"></div></section>${wandkarteHTML()}`;
 }
@@ -708,6 +768,14 @@ document.addEventListener("click",ev=>{
   const mod=ev.target.closest("[data-modus]");
   if(mod){store.karteModus=mod.dataset.modus; save(); const card=$(".mapcard"); card.classList.toggle("editing",store.karteModus!=="sehen"); card.classList.toggle("will",store.karteModus==="will");
     $$("[data-modus]").forEach(b=>b.setAttribute("aria-pressed",b===mod)); $("#mapSub").textContent=MODUS[store.karteModus]; $("#wmBubble")&&($("#wmBubble").hidden=true); renderPlaceList(); return;}
+  if(ev.target.closest("[data-llopen]")){oeffneLaenderliste(); return;}
+  if(ev.target.closest("[data-llfertig]")){closeSheet(); return;}
+  const llk=ev.target.closest("[data-llkont]"); if(llk){llKont=llk.dataset.llkont; $$("#llKont .fchip").forEach(b=>b.setAttribute("aria-pressed",b===llk)); llFilter(); return;}
+  const llw=ev.target.closest("[data-llwar],[data-llwill]");
+  if(llw){const war=!!llw.dataset.llwar, iso=war?llw.dataset.llwar:llw.dataset.llwill, key=war?"meine":"wunsch"; store[key]=store[key]||{};
+    if(store[key][iso]) delete store[key][iso]; else store[key][iso]=true; save(); llGeaendert=true;
+    const an=!!store[key][iso]; llw.setAttribute("aria-pressed",an); if(!war) llw.innerHTML=an?ico.heartFill:ico.heart;
+    if(navigator.vibrate) navigator.vibrate(8); llZaehler(); return;}
   const vt=ev.target.closest("[data-vote]");
   if(vt){const [id,k]=vt.dataset.vote.split(":"); store.vote[id]=store.vote[id]===k?undefined:k; if(!store.vote[id]) delete store.vote[id]; save();
     const y=window.scrollY; renderReiseSeg(); window.scrollTo({top:y}); if(store.vote[id]) toast(k==="herz"?"Unbedingt. Notiert!":k==="ja"?"Ja, gern. Notiert!":"Okay, eher nicht."); return;}
@@ -746,6 +814,7 @@ document.addEventListener("click",ev=>{
   if(b.id==="nextMoment"){store.moment=(store.moment||0)+1; save(); renderHeute(); return;}
   if(b.id==="newArt"){giftSeed=(giftSeed||1)+Math.floor(Math.random()*1000)+1; paintGift(); return;}
 });
+document.addEventListener("input",ev=>{if(ev.target.id==="llSuche") llFilter();});
 document.addEventListener("change",ev=>{const c=ev.target.closest("[data-liste]"); if(!c) return; store.liste[c.dataset.liste]=c.checked; save(); if(c.checked) toast("Abgehakt. Weiter so!");});
 document.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"&&!$("#sheet").hidden) closeSheet();
