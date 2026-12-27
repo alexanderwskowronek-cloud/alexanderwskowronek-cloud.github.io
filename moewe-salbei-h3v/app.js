@@ -252,7 +252,7 @@ function closeSheet(){$("#sheet").hidden=true; document.body.style.overflow=""; 
 
 /* ---------- Hero ---------- */
 function greeting(){
-  const h=+new Intl.DateTimeFormat("de-DE",{hour:"numeric",hourCycle:"h23",timeZone:TZ}).format(now());
+  const h=+(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:TZ}).formatToParts(now()).find(p=>p.type==="hour")||{value:12}).value%24; // Zahl, nicht „18 Uhr“
   if(h>=23||h<5) return ["Kalinychta,","Möwe"];
   if(h<11) return ["Guten Morgen,","kleine Möwe"];
   if(h<18) return ["Hallo,","Möwe"];
@@ -843,5 +843,6 @@ show("heute");
 LIVE.jetzt();
 setTimeout(installHinweis,1800);
 let rz; window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{paintHero(); if(mapEl&&mapEl.isConnected)drawPins(); if(store.view==="brief")paintGift();},150);});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store.view==="heute"){setHero("heute");}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden) setHero(store.view==="reise"?"reise":store.view||"heute");});
+setInterval(()=>{if(!document.hidden&&store.view==="heute") setHero("heute");},5*60*1000); // Gruß wechselt mit der Tageszeit, auch wenn die App offen bleibt
 })();

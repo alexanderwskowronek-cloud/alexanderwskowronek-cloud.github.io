@@ -1,7 +1,7 @@
 // Offline-Modus: Netz zuerst (damit Updates ankommen), sonst die zuletzt gespeicherte Version.
 // Der Cache-Name hängt am Ordner, damit sich die Möwe-Apps nicht gegenseitig die Caches löschen.
 const SCOPE = new URL(self.registration ? self.registration.scope : self.location.href).pathname.replace(/\W+/g, "-");
-const CACHE = "moewe" + SCOPE + "v10";
+const CACHE = "moewe" + SCOPE + "v11";
 const OLD = ["moewe-advent-v2", "moewe-xmas-v2"]; // frühere Fassungen der Kalender
 const CORE = ["./", "./index.html", "./schloss.js", "./app.js", "./weltkarte.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png",
   "./fonts/instrument-sans.woff2", "./fonts/instrument-serif.woff2", "./fonts/instrument-serif-italic.woff2"];
