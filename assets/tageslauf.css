@@ -1,0 +1,66 @@
+/* Larkminds · Relaunch „Tageslauf“ (EV-261230-HQ-5). Ergänzt style.css.
+   Farben nur aus dem Brandbook. Flächen --f je App, vom Morgen bis zur Nacht dunkler. */
+*,*::before,*::after{min-width:0}
+body{font-variant-numeric:tabular-nums;overflow-x:clip}
+main{color:#0B0C0E}
+main h1,main h2,main h3{margin:0;font-family:var(--font-display);font-weight:600;letter-spacing:-.03em;line-height:1.08;text-wrap:pretty}
+main p{margin:0;text-wrap:pretty}
+main .wrap{max-width:77.5rem}.top .wrap,.foot .wrap{max-width:77.5rem}
+.lead{font-size:clamp(1.125rem,2vw,1.375rem);line-height:1.4;max-width:40rem}
+.kl{font-size:.9375rem}
+.hell{color:#F7F6F2}.hell a:not(.knopf){color:inherit}
+/* Startseite */
+.tag-held h1{font-size:clamp(2.5rem,7vw,5.75rem);margin-block:clamp(1.5rem,4vw,3.5rem) 1.25rem}
+.bogen{position:relative;height:330px;margin-top:20px}
+.bogen svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bogen a{position:absolute;transform:translate(-50%,-50%);text-align:center;color:inherit;text-decoration:none;font-size:.875rem}
+.bogen a:hover span{text-decoration:underline}
+.bogen img{width:56px;height:56px;border-radius:13px;margin:0 auto 4px;box-shadow:0 0 0 5px #F7F6F2}
+.jetzt{position:absolute;width:18px;height:18px;border-radius:50%;background:#E8663D;transform:translate(-50%,-50%)}
+.zeit{background:var(--f)}
+.zeit .wrap{display:grid;grid-template-columns:1.05fr 1.2fr 270px;gap:clamp(20px,4vw,64px);align-items:center;padding-block:clamp(36px,5vw,72px)}
+.zeit .z{font:300 clamp(3.5rem,9.5vw,8.25rem)/.95 var(--font-display);letter-spacing:-.05em}
+.zeit h2{font-size:clamp(1.75rem,3.4vw,2.75rem);margin-bottom:12px}
+.zeit .was p{max-width:30em}.zeit .kl{margin-top:16px}
+.zeit .links{margin-top:8px;display:flex;flex-wrap:wrap;gap:0 24px}
+.zeit .links a{color:inherit;font-weight:600;padding-block:10px}
+/* Geräterahmen */
+.geraet-b{border-radius:34px;border:7px solid #16181C;overflow:hidden;background:#16181C;width:100%;max-width:270px;aspect-ratio:9/18.2}
+.geraet-b img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:27px}
+.geraet-b.uhr{aspect-ratio:422/514;max-width:230px;border-radius:52px}.geraet-b.uhr img{border-radius:44px}
+.zeit .geraet-b:not(.uhr),.app-kopf .geraet-b:not(.uhr){height:380px;aspect-ratio:auto;border-bottom:0;border-radius:34px 34px 0 0;align-self:end}
+.zeit .geraet-b:not(.uhr){margin-bottom:calc(-1*clamp(36px,5vw,72px))}
+.zeit .geraet-b:not(.uhr) img,.app-kopf .geraet-b:not(.uhr) img{border-radius:27px 27px 0 0}
+/* App-Seite */
+.app-kopf{background:var(--f)}
+.app-kopf .wrap{display:grid;grid-template-columns:1.6fr 270px;gap:40px;align-items:end;padding-top:clamp(32px,6vw,80px)}
+.app-kopf .wrap>div:first-child{padding-bottom:56px}
+.app-kopf .geraet-b:not(.uhr){height:430px}.app-kopf .uhr{margin-bottom:56px}
+.app-kopf .ic{border-radius:19px;box-shadow:0 0 0 1px rgb(11 12 14/.1)}
+.app-kopf h1{font-size:clamp(2.25rem,5.6vw,4.75rem);margin:18px 0}
+.app-kopf .knopf{margin-top:26px}
+.app-kopf.hell .knopf:focus-visible,.hell a:focus-visible{outline-color:#F7F6F2}
+.fakten{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding-block:44px;margin:0;border-bottom:1px solid rgb(11 12 14/.12)}
+.fakten dt{color:#3C3F45;font-size:.9375rem}.fakten dd{margin:0}
+.teil{display:grid;grid-template-columns:270px 1fr;gap:clamp(24px,6vw,96px);align-items:center;padding-block:56px}
+.teil+.teil{border-top:1px solid rgb(11 12 14/.12)}
+.teil:nth-of-type(even){grid-template-columns:1fr 270px}.teil:nth-of-type(even) .geraet-b{order:2}
+.teil h2{font-size:clamp(1.75rem,3.6vw,2.875rem);margin-bottom:14px}.teil p{max-width:34em}
+.band{padding-block:clamp(40px,5vw,64px);border-top:1px solid rgb(11 12 14/.12)}
+.band.weiss{background:#fff}.band.salbei{background:#B9C4AE;border:0}.band.salbei a{color:#0B0C0E}
+.band h2{font-size:clamp(1.625rem,2.8vw,2.25rem);margin-bottom:16px}
+.band p{max-width:42em}.band p+p{margin-top:12px}
+.band .drei{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.band h3{font-size:1.25rem;letter-spacing:-.015em;margin-bottom:8px}
+.liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);column-gap:40px}
+.liste a{display:block;padding:14px 0;border-top:1px solid rgb(11 12 14/.12)}
+.faq{margin:0;max-width:52rem}.faq summary{color:#0B0C0E}.faq details p{margin:0 0 1.2rem}
+@media(max-width:820px){
+.zeit .wrap{grid-template-columns:1fr minmax(120px,40%)}.wann{grid-column:1/-1}
+.zeit .geraet-b:not(.uhr){height:300px}
+.bogen{height:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;padding-bottom:28px}.bogen svg,.jetzt{display:none}.bogen a{position:static;transform:none}
+}
+@media(max-width:700px){
+.app-kopf .wrap,.teil,.teil:nth-of-type(even){grid-template-columns:1fr}.teil:nth-of-type(even) .geraet-b{order:0}
+.app-kopf .wrap>div:first-child{padding-bottom:0}.app-kopf .geraet-b:not(.uhr){height:330px}
+.fakten,.band .drei,.liste{grid-template-columns:1fr}.fakten{gap:14px}
+}

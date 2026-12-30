@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://larkminds.com/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://larkminds.com/en/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://larkminds.com/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://larkminds.com/en/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://larkminds.com/alpano/support.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/alpano/en/support.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://larkminds.com/dawnline/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://larkminds.com/pauker-web/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://larkminds.com/scory-site/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://larkminds.com/dartzaehler/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://larkminds.com/support.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://larkminds.com/en/support.html</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://larkminds.com/dawnline/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://larkminds.com/pauker-web/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://larkminds.com/scory-site/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://larkminds.com/dartzaehler/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://larkminds.com/support.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://larkminds.com/en/support.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://larkminds.com/impressum.html</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://larkminds.com/privacy.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/en/privacy.html</loc><lastmod>2026-12-01</lastmod></url>
@@ -42,7 +42,7 @@
   <url><loc>https://larkminds.com/ratgeber/dart-regeln-501-doppel-aus/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/ratgeber/cricket-dart-regeln/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/ratgeber/dartscheibe-aufhaengen/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://larkminds.com/teeline/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://larkminds.com/teeline/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://larkminds.com/teeline/support.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/teeline/datenschutz.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/teeline/en/</loc><lastmod>2026-12-01</lastmod></url>
@@ -51,13 +51,12 @@
   <url><loc>https://larkminds.com/mondweiser-web/</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://larkminds.com/mondweiser-web/support.html</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://larkminds.com/mondweiser-web/datenschutz.html</loc><lastmod>2026-11-17</lastmod></url>
-  <url><loc>https://larkminds.com/mondweiser-web/impressum.html</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://larkminds.com/libelle-web/</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://larkminds.com/libelle-web/en/</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://larkminds.com/libelle-web/datenschutz.html</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://larkminds.com/libelle-web/en/privacy.html</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://larkminds.com/libelle-web/impressum.html</loc><lastmod>2026-11-17</lastmod></url>
-  <url><loc>https://larkminds.com/klarton/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://larkminds.com/klarton/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://larkminds.com/klarton/faq.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/klarton/datenschutz.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/klarton/impressum.html</loc><lastmod>2026-11-17</lastmod></url>
@@ -83,8 +82,11 @@
   <url><loc>https://larkminds.com/en/guides/how-to-hang-a-dartboard/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/en/guides/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://larkminds.com/datenschutz.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://larkminds.com/werkuhr/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://larkminds.com/werkuhr/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://larkminds.com/werkuhr/datenschutz/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://larkminds.com/satzheft/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://larkminds.com/satzheft/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://larkminds.com/satzheft/datenschutz/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://larkminds.com/alpano/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://larkminds.com/libelle/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://larkminds.com/lunify/</loc><lastmod>2026-12-30</lastmod></url>
 </urlset>
