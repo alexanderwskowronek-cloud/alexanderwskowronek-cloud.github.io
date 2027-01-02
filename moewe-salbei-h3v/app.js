@@ -288,8 +288,17 @@ function momentOfDay(){
 }
 
 /* ---------- HEUTE ---------- */
+/* Tagesplan: nur an seinem Datum, ganz oben auf „Heute“ */
+function tagesplanHTML(t,archiv){
+  t=t||(window.TAGESPLAENE||[]).find(x=>x.datum===isoToday()); if(!t) return "";
+  return `<section class="tagesplan${archiv?" archiv":""}" aria-label="Unser Plan für heute"><div class="tp-kopf"><div class="lbl">${archiv?"Unternommen am "+esc(new Date(t.datum+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})):esc(t.eyebrow||"Heute")}</div><h3>${esc(t.titel)}</h3><p>${esc(t.intro||"")}</p></div>
+    <ol class="tp-liste">${t.stationen.map(s=>`<li><span class="tp-zeit">${esc(s.zeit||"")}</span><div class="tp-in"><b>${esc(s.titel)}</b><span class="tp-ort">${esc(s.ort||"")}</span><p>${esc(s.text||"")}</p>
+      <span class="tp-links">${s.q?`<a class="linkbtn" href="${mapsDir(s.q,"driving")}" target="_blank" rel="noopener">${ico.pin} Route</a>`:""}${s.url?`<a class="linkbtn" href="${esc(s.url)}" target="_blank" rel="noopener">Mehr ${ico.arrow}</a>`:""}</span></div></li>`).join("")}</ol>
+    ${!archiv&&t.extra?`<p class="tp-extra">${esc(t.extra)}</p>`:""}${!archiv&&t.hinweis?`<p class="tp-hinweis">${esc(t.hinweis)}</p>`:""}</section>`;
+}
 function renderHeute(){
   const parts=[];
+  const tp=tagesplanHTML(); if(tp) parts.push(tp);
   if(adventActive()) parts.push(todayDoorCard());
   const surprise=ZUK.find(z=>z.ueberraschung);
   if(surprise&&!store.herz["seen-"+surprise.id]) parts.push(`<button class="surprise" type="button" data-zukunft="${surprise.id}">
@@ -511,7 +520,7 @@ function renderPlaceList(){
 function segFokus(id){const sg=$("#"+id), b=sg&&sg.querySelector('[aria-selected="true"]'); if(b) sg.scrollLeft=b.offsetLeft-(sg.clientWidth-b.offsetWidth)/2;}
 function segHTML(id,opts,cur){return `<div class="seg" role="tablist" id="${id}">${opts.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===cur}" data-${id}="${k}">${l}</button>`).join("")}</div>`;}
 const MODUS={sehen:"Tippe auf einen Kontinent oder eine Nadel.",war:"Tippe auf jedes Land, in dem du schon warst. Für kleine Länder erst einen Kontinent wählen.",will:"Tippe auf die Länder, in die du mit mir willst."};
-function reiseSegs(){const s=[]; if(PLAENE.length) s.push(["plaene",PL.kurz||"2027"]); s.push(["karte","Weltkarte"],["erlebt","Erlebt"],["naechstes","Um die Ecke"],["tipps","Tipps"]); return s;}
+function reiseSegs(){const s=[]; if(PLAENE.length) s.push(["plaene",PL.kurz||"2027"]); s.push(["karte","Weltkarte"],["spontan","Spontan"],["erlebt","Erlebt"],["naechstes","Um die Ecke"],["tipps","Tipps"]); return s;}
 function renderReisen(){
   const segs=reiseSegs();
   if(!segs.some(s=>s[0]===store.reiseSeg)) store.reiseSeg=segs[0][0];
@@ -540,6 +549,15 @@ function renderReiseSeg(){
   const el=$("#reiseSegBody"); const s=store.reiseSeg;
   if(s==="karte"){el.innerHTML=mapHTML(); buildMap(); renderPlaceList(); renderStats(); return;}
   if(s==="plaene"){renderPlaene(el); paintArts(el); return;}
+  if(s==="spontan"){
+    const T=(window.TAGESPLAENE||[]).slice().sort((a,b)=>b.datum.localeCompare(a.datum)), h=isoToday();
+    const heute=T.filter(t=>t.datum===h), kommend=T.filter(t=>t.datum>h).reverse(), alt=T.filter(t=>t.datum<h);
+    el.innerHTML=`<h2>Spontan</h2><p class="sub">Unsere Unternehmungen aus dem Moment heraus. Der Plan für heute steht ganz oben, danach bleibt jeder Tag hier als Erinnerung.</p>
+      ${heute.map(t=>tagesplanHTML(t)).join("")||`<p class="note">Heute steht noch nichts an. Lust auf etwas Spontanes? Schau bei „Um die Ecke“ oder schreib mir.</p>`}
+      ${kommend.length?`<h2>Demnächst</h2>${kommend.map(t=>tagesplanHTML(t)).join("")}`:""}
+      ${alt.length?`<h2>Schon unternommen</h2>${alt.map(t=>tagesplanHTML(t,true)).join("")}`:""}`;
+    return;
+  }
   if(s==="erlebt"){
     el.innerHTML=`<div class="trips">${R.erlebt.map(tripCard).join("")}</div>
       <h2>Ausflüge</h2><div class="trips small">${R.ausfluege.map(tripCard).join("")}</div>`;
