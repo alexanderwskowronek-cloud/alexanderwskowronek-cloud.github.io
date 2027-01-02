@@ -70,7 +70,7 @@ async function oeffne(key,cfg){
   KEY=key;
   const url=URL.createObjectURL(new Blob([pt],{type:"text/javascript"}));
   await ladeSkript(url); URL.revokeObjectURL(url);
-  await ladeSkript("app.js?v=11");
+  await ladeSkript("app.js?v=12");
   const l=$("#schloss"); if(l){l.classList.add("auf"); setTimeout(()=>l.remove(),450);}
 }
 
